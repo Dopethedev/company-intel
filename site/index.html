@@ -184,6 +184,59 @@
 
     .link-quiet:hover { border-color: var(--ink); }
 
+    .hero-note {
+      margin: 22px 0 0;
+      font-size: 14px;
+      color: var(--faint);
+    }
+
+    .hero-note a {
+      color: var(--muted);
+      text-underline-offset: 3px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1 1 0;
+      min-width: 150px;
+      padding: 14px 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-outline:hover { border-color: var(--ink); }
+
+    .btn-outline strong { font-size: 15px; font-weight: 600; }
+
+    .btn-outline span {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+
+    .os-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .closing .fine-print {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--faint);
+      max-width: 600px;
+      margin: 0 0 8px;
+    }
+
+    .fine-print a { color: var(--muted); text-underline-offset: 3px; }
+
     /* Single Specimen Window (replaces card walls) */
     .specimen-wrap {
       padding-top: 0;
@@ -559,7 +612,8 @@
         <a href="#sample">Sample Output</a>
         <a href="#how">How It Works</a>
         <a href="#accuracy">Accuracy</a>
-        <a href="#pilot">Try a Batch</a>
+        <a href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">GitHub</a>
+        <a href="#download">Download</a>
       </nav>
     </div>
   </header>
@@ -567,15 +621,16 @@
   <main id="top">
     <!-- Hero -->
     <div class="container hero">
-      <p class="kicker">Local desktop app &amp; CLI &middot; Windows, macOS &amp; Linux</p>
+      <p class="kicker">Free &amp; open source &middot; Windows, macOS &amp; Linux</p>
       <h1>Your vendor list <em>never</em> leaves your computer.</h1>
       <p class="lead">
         Drop a messy Excel or CSV supplier list locally. Get back a dated audit folder&mdash;a 1-page sign-off PDF per company, a 4-tab Excel workbook with every fact&rsquo;s source and date, and flagged lookalikes held for review.
       </p>
       <div class="actions">
-        <a class="btn-primary" href="samples/sample-audit-folder.zip" download>Download Sample Audit Folder (.zip)</a>
-        <a class="link-quiet" href="samples/sample-meridian-brief.html" target="_blank" rel="noopener">Preview 1-page brief &rarr;</a>
+        <a class="btn-primary" href="#download">Download free</a>
+        <a class="link-quiet" href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">Read the code on GitHub &rarr;</a>
       </div>
+      <p class="hero-note">No account, no API key, no trial timer. Not sure yet? <a href="samples/sample-audit-folder.zip" download>Grab a sample audit folder</a> first.</p>
     </div>
 
     <!-- Single Interactive Specimen -->
@@ -786,19 +841,35 @@ V-005,Synthetic Acme Holdings Inc,,US,,0000999001</pre>
       </div>
     </section>
 
-    <!-- Closing CTA -->
-    <section class="closing" id="pilot">
+    <!-- Download -->
+    <section class="closing" id="download">
       <div class="container">
         <div class="closing-inner">
-          <h2>Test it on one real supplier list.</h2>
+          <h2>Free to download. Open to inspect.</h2>
           <p>
-            Due diligence is a batch job, not a monthly seat. Run 25&ndash;100 real vendors locally&mdash;include two similar names and a missing filing&mdash;and see what your approver still has to check by hand.
+            Pick your system, unzip, and double-click <span class="mono">Start-Company-Intel</span>. Your IT team can read every line of the code before anyone runs it.
           </p>
-          <div class="actions">
-            <button class="btn-primary" type="button" id="copy-pilot">Copy Pilot Request</button>
-            <a class="link-quiet" href="https://github.com/Dopethedev" target="_blank" rel="noopener">Message @Dopethedev on GitHub &rarr;</a>
-            <span class="copy-status" id="copy-status" role="status" aria-live="polite">Copied to clipboard</span>
+          <div class="os-row">
+            <a class="btn-outline" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-windows-x86_64.zip">
+              <strong>Windows</strong>
+              <span>64-bit &middot; 7 MB</span>
+            </a>
+            <a class="btn-outline" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-macos-arm64.zip">
+              <strong>macOS</strong>
+              <span>Apple Silicon &middot; 7 MB</span>
+            </a>
+            <a class="btn-outline" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-linux-x86_64.zip">
+              <strong>Linux</strong>
+              <span>x86_64 &middot; 7 MB</span>
+            </a>
           </div>
+          <p class="fine-print">
+            The app isn&rsquo;t code-signed yet, so on first launch Windows may show a SmartScreen prompt (More info &rarr; Run anyway) and macOS may need right-click &rarr; Open.
+            <a href="https://github.com/Dopethedev/company-intel/releases/latest" target="_blank" rel="noopener">All files &amp; SHA-256 checksums</a>.
+          </p>
+          <p class="fine-print">
+            Running a big batch or need a registry we don&rsquo;t cover yet? <a href="https://github.com/Dopethedev/company-intel/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>.
+          </p>
         </div>
       </div>
     </section>
@@ -806,8 +877,8 @@ V-005,Synthetic Acme Holdings Inc,,US,,0000999001</pre>
 
   <footer>
     <div class="container footer-row">
-      <span>Company Intel &middot; v1.0.0</span>
-      <span>Standalone bundles for Windows, macOS &amp; Linux</span>
+      <span>Company Intel &middot; v1.0.0 &middot; MIT or Apache-2.0</span>
+      <a href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
   </footer>
 
@@ -824,33 +895,6 @@ V-005,Synthetic Acme Holdings Inc,,US,,0000999001</pre>
           });
         });
       });
-
-      var btn = document.getElementById("copy-pilot");
-      var status = document.getElementById("copy-status");
-      if (!btn || !status) return;
-      var text = "Hi — I'd like to try Company Intel v1.0.0 on a sample supplier list.\nOS (Windows / macOS / Linux): \nBatch size (e.g. 25–100 vendors): \nMain countries: ";
-      btn.addEventListener("click", function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(flash, fallback);
-        } else {
-          fallback();
-        }
-      });
-      function fallback() {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(ta);
-        flash();
-      }
-      function flash() {
-        status.classList.add("show");
-        setTimeout(function () { status.classList.remove("show"); }, 2200);
-      }
     })();
   </script>
 </body>
