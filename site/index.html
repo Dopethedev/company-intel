@@ -5,14 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Company Intel — Local Vendor Due Diligence &amp; Audit Folders</title>
   <meta name="description" content="Verify messy Excel or CSV vendor lists locally on your computer. Get a 1-page sign-off PDF per company, a 4-tab Excel workbook with every source and date, and flagged lookalikes." />
+  <meta property="og:title" content="Company Intel — Local Vendor Due Diligence &amp; Audit Folders" />
+  <meta property="og:description" content="Your vendor list never leaves your computer. Free, open-source vendor verification with 1-page sign-off PDFs, a 4-tab Excel workbook, and conservative human review." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161618'/%3E%3Cpath d='M9 16.5l4.2 4.2L23 11' fill='none' stroke='%23fafaf8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduce) document.documentElement.classList.add("js-motion");
+    })();
+  </script>
   <style>
     :root {
       --bg: #fafaf8;
       --surface: #ffffff;
       --surface-tint: #f4f3ef;
+      --surface-hover: #f8f7f3;
       --ink: #161618;
       --muted: #57575e;
       --faint: #8a8a93;
@@ -20,10 +31,16 @@
       --line-strong: #d3d0c7;
       --verified: #166534;
       --verified-bg: #eef7f1;
+      --verified-dot: #1f8a4c;
       --review: #9a5b13;
       --review-bg: #fdf5e7;
+      --review-dot: #c97a1d;
       --missing: #52525b;
       --missing-bg: #f1f1f3;
+      --checking: #374151;
+      --checking-bg: #eef0f4;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
       --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -46,6 +63,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
+      overflow-x: clip;
     }
 
     a { color: inherit; }
@@ -56,14 +74,59 @@
       padding: 0 28px;
     }
 
+    /* Subtle architectural paper dot grid behind top section */
+    .hero-backdrop {
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .hero-backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 540px;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(22, 22, 24, 0.11) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(ellipse 76% 68% at 50% 22%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse 76% 68% at 50% 22%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 78%);
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    .hero-backdrop > * {
+      position: relative;
+      z-index: 1;
+    }
+
     /* Navigation */
     header {
       border-bottom: 1px solid var(--line);
-      background: rgba(250, 250, 248, 0.9);
-      backdrop-filter: blur(10px);
+      background: rgba(250, 250, 248, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
+      transition: box-shadow 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+    }
+
+    header.scrolled {
+      border-bottom-color: var(--line-strong);
+      box-shadow: 0 6px 24px -18px rgba(22, 22, 24, 0.22);
+    }
+
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--ink);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      pointer-events: none;
+      opacity: 0.85;
     }
 
     .nav {
@@ -80,69 +143,252 @@
       font-size: 15px;
       letter-spacing: -0.02em;
       display: inline-flex;
-      align-items: baseline;
-      gap: 8px;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
     }
 
-    .wordmark span {
+    .wordmark-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    .wordmark:hover .wordmark-mark {
+      transform: scale(1.06) rotate(-4deg);
+    }
+
+    .wordmark span.ver {
       font-family: var(--mono);
       font-size: 11.5px;
       font-weight: 400;
       color: var(--faint);
+      margin-left: -1px;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       font-size: 14px;
       color: var(--muted);
     }
 
     .nav-links a {
+      position: relative;
       text-decoration: none;
       font-weight: 500;
-      transition: color 0.15s ease;
+      padding: 4px 0;
+      transition: color 0.18s ease;
+      white-space: nowrap;
     }
 
-    .nav-links a:hover { color: var(--ink); }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: 50% 50%;
+      transition: transform 0.24s var(--ease-out);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--ink);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      transform: scaleX(1);
+    }
 
     /* Hero */
     .hero {
-      padding-top: 88px;
-      padding-bottom: 64px;
+      padding-top: 84px;
+      padding-bottom: 46px;
+    }
+
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      margin: 0 0 22px;
     }
 
     .kicker {
       font-family: var(--mono);
       font-size: 12px;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--faint);
-      margin: 0 0 20px;
+      margin: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #cce6d5;
+      background: var(--verified-bg);
+      color: var(--verified);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .live-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--verified-dot);
+      flex-shrink: 0;
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--verified-dot);
+      opacity: 0;
+      animation: pulse-ring 2.2s var(--ease-out) infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.6); opacity: 0.75; }
+      70%, 100% { transform: scale(1.9); opacity: 0; }
     }
 
     h1 {
       font-family: var(--serif);
       font-weight: 400;
-      font-size: clamp(46px, 6.8vw, 72px);
+      font-size: clamp(46px, 6.8vw, 74px);
       line-height: 1.03;
       letter-spacing: -0.02em;
       margin: 0 0 24px;
-      max-width: 760px;
+      max-width: 780px;
+    }
+
+    .headline-line {
+      display: block;
     }
 
     h1 em {
       font-style: italic;
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Animated hand-drawn ink underline under "never" */
+    .ink-underline {
+      position: absolute;
+      left: -2px;
+      right: -3px;
+      bottom: -3px;
+      width: calc(100% + 5px);
+      height: 11px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .ink-underline path {
+      fill: none;
+      stroke: var(--verified-dot);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 180;
+      stroke-dashoffset: 0;
+      opacity: 0.78;
+    }
+
+    html.js-motion .ink-underline path {
+      stroke-dashoffset: 180;
+      animation: draw-ink 0.95s var(--ease-out) 0.52s forwards;
+    }
+
+    @keyframes draw-ink {
+      to { stroke-dashoffset: 0; }
     }
 
     .lead {
       font-size: 18px;
       line-height: 1.65;
       color: var(--muted);
-      max-width: 580px;
-      margin: 0 0 34px;
+      max-width: 600px;
+      margin: 0 0 22px;
       font-weight: 400;
+    }
+
+    /* Live typewriter scope line */
+    .live-scope {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 32px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      max-width: 100%;
+      box-shadow: 0 1px 2px rgba(22, 22, 24, 0.03);
+    }
+
+    .live-scope-label {
+      color: var(--faint);
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      user-select: none;
+    }
+
+    .live-scope-sep {
+      color: var(--line-strong);
+      user-select: none;
+    }
+
+    .type-slot {
+      display: inline-flex;
+      align-items: center;
+      color: var(--ink);
+      font-weight: 500;
+      min-height: 1.4em;
+      min-width: 40ch;
+    }
+
+    .type-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: var(--verified-dot);
+      margin-left: 3px;
+      border-radius: 1px;
+      animation: caret-blink 1s steps(2, start) infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes caret-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
 
     .actions {
@@ -153,33 +399,67 @@
     }
 
     .btn-primary {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       background: var(--ink);
       color: #ffffff;
       text-decoration: none;
       font-size: 14.5px;
       font-weight: 600;
-      padding: 12px 20px;
+      padding: 12px 21px;
       border-radius: 8px;
       border: 1px solid var(--ink);
       cursor: pointer;
       font-family: var(--sans);
-      transition: background 0.15s ease, transform 0.1s ease;
+      overflow: hidden;
+      transition: background 0.2s ease, transform 0.18s var(--ease-out), box-shadow 0.22s var(--ease-out);
     }
 
-    .btn-primary:hover { background: #2c2c31; }
-    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.14) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.65s var(--ease-out);
+      pointer-events: none;
+    }
+
+    .btn-primary:hover {
+      background: #27272c;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -12px rgba(22, 22, 24, 0.55);
+    }
+
+    .btn-primary:hover::before {
+      transform: translateX(120%);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-arrow {
+      display: inline-block;
+      transition: transform 0.2s var(--ease-out);
+    }
+
+    .btn-primary:hover .btn-arrow,
+    .link-quiet:hover .btn-arrow {
+      transform: translateX(3px);
+    }
 
     .link-quiet {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 14.5px;
       font-weight: 600;
       color: var(--ink);
       text-decoration: none;
       border-bottom: 1px solid var(--line-strong);
       padding-bottom: 2px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.18s ease;
     }
 
     .link-quiet:hover { border-color: var(--ink); }
@@ -193,51 +473,82 @@
     .hero-note a {
       color: var(--muted);
       text-underline-offset: 3px;
+      transition: color 0.15s ease;
     }
 
-    .btn-outline {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 2px;
-      flex: 1 1 0;
-      min-width: 150px;
-      padding: 14px 18px;
-      border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      background: var(--surface);
-      text-decoration: none;
-      color: var(--ink);
-      transition: border-color 0.15s ease, background 0.15s ease;
+    .hero-note a:hover { color: var(--ink); }
+
+    /* Hero staggered load-in (only hides while JS motion is active) */
+    html.js-motion .hero-enter {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: hero-rise 0.72s var(--ease-out) forwards;
+      animation-delay: var(--d, 0s);
     }
 
-    .btn-outline:hover { border-color: var(--ink); }
+    @keyframes hero-rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-    .btn-outline strong { font-size: 15px; font-weight: 600; }
+    /* Subtle Registry / Deliverable Ticker Ribbon */
+    .ticker-wrap {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(244, 243, 239, 0.55);
+      margin-bottom: 48px;
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    }
 
-    .btn-outline span {
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker-scroll 34s linear infinite;
+      padding: 11px 0;
+    }
+
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding-right: 28px;
       font-family: var(--mono);
       font-size: 11.5px;
-      color: var(--faint);
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
-    .os-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .closing .fine-print {
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: var(--faint);
-      max-width: 600px;
-      margin: 0 0 8px;
+    .ticker-item::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--line-strong);
     }
 
-    .fine-print a { color: var(--muted); text-underline-offset: 3px; }
+    .ticker-item strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
 
-    /* Single Specimen Window (replaces card walls) */
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Single Specimen Window */
     .specimen-wrap {
       padding-top: 0;
       padding-bottom: 88px;
@@ -248,9 +559,17 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       overflow: hidden;
+      box-shadow: 0 18px 46px -34px rgba(22, 22, 24, 0.25), 0 1px 2px rgba(22, 22, 24, 0.04);
+      transition: border-color 0.25s ease, box-shadow 0.35s var(--ease-out);
+    }
+
+    .specimen:hover {
+      border-color: var(--line-strong);
+      box-shadow: 0 24px 56px -34px rgba(22, 22, 24, 0.3), 0 1px 2px rgba(22, 22, 24, 0.05);
     }
 
     .specimen-top {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -261,12 +580,53 @@
       background: var(--surface-tint);
     }
 
+    .scan-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--verified-dot);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      transition: transform 0.45s var(--ease-out), opacity 0.4s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scan-progress.running {
+      opacity: 0.9;
+    }
+
+    /* Sliding-indicator tablist */
     .tabs {
-      display: flex;
-      gap: 4px;
+      position: relative;
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      background: rgba(22, 22, 24, 0.045);
+      border-radius: 8px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .tab-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(22, 22, 24, 0.06);
+      transition: transform 0.32s var(--ease-out), width 0.32s var(--ease-out);
+      pointer-events: none;
+      z-index: 0;
     }
 
     .tab {
+      position: relative;
+      z-index: 1;
       appearance: none;
       background: transparent;
       border: 1px solid transparent;
@@ -277,19 +637,21 @@
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: color 0.18s ease;
     }
 
     .tab:hover { color: var(--ink); }
-
-    .tab[aria-selected="true"] {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--line);
-    }
-
+    .tab[aria-selected="true"] { color: var(--ink); }
     .tab:focus:not(:focus-visible) { outline: none; }
     .tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .specimen-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
 
     .specimen-meta {
       font-family: var(--mono);
@@ -297,12 +659,57 @@
       color: var(--faint);
     }
 
-    .tab-panel {
-      display: none;
-      padding: 8px 24px 20px;
+    .btn-replay {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      appearance: none;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
     }
 
-    .tab-panel.active { display: block; }
+    .btn-replay:hover {
+      border-color: var(--ink);
+      background: var(--bg);
+    }
+
+    .btn-replay:active { transform: translateY(1px); }
+
+    .btn-replay svg {
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    .btn-replay.spinning svg {
+      transform: rotate(360deg);
+    }
+
+    .btn-replay:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 8px 24px 18px;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: panel-enter 0.3s var(--ease-out);
+    }
+
+    @keyframes panel-enter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     table.clean-table {
       width: 100%;
@@ -322,6 +729,46 @@
       border-bottom: 1px solid var(--line);
     }
 
+    .clean-table tbody tr {
+      position: relative;
+      transition: background 0.22s ease, opacity 0.32s var(--ease-out);
+    }
+
+    .clean-table tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .clean-table tbody tr.is-checking {
+      background: #f5f6f8;
+    }
+
+    .clean-table tbody tr.is-settled-verified {
+      animation: row-flash-verified 0.85s var(--ease-out);
+    }
+
+    .clean-table tbody tr.is-settled-review {
+      animation: row-flash-review 0.85s var(--ease-out);
+    }
+
+    .clean-table tbody tr.is-settled-missing {
+      animation: row-flash-missing 0.85s var(--ease-out);
+    }
+
+    @keyframes row-flash-verified {
+      0% { background: rgba(31, 138, 76, 0.13); }
+      100% { background: transparent; }
+    }
+
+    @keyframes row-flash-review {
+      0% { background: rgba(201, 122, 29, 0.14); }
+      100% { background: transparent; }
+    }
+
+    @keyframes row-flash-missing {
+      0% { background: rgba(82, 82, 91, 0.11); }
+      100% { background: transparent; }
+    }
+
     .clean-table td {
       padding: 14px 10px;
       border-bottom: 1px solid #f0eee9;
@@ -329,6 +776,10 @@
     }
 
     .clean-table tr:last-child td { border-bottom: none; }
+
+    .clean-table tbody tr td:first-child {
+      position: relative;
+    }
 
     .vendor-name {
       font-weight: 600;
@@ -340,6 +791,7 @@
       font-size: 12.5px;
       color: var(--muted);
       margin-top: 2px;
+      transition: opacity 0.2s ease;
     }
 
     .mono {
@@ -348,17 +800,106 @@
     }
 
     .pill {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 12px;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.28s var(--ease-spring);
+    }
+
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.8;
     }
 
     .pill-verified { color: var(--verified); background: var(--verified-bg); }
     .pill-review { color: var(--review); background: var(--review-bg); }
     .pill-missing { color: var(--missing); background: var(--missing-bg); }
+
+    .pill-checking {
+      color: var(--checking);
+      background: var(--checking-bg);
+    }
+
+    .pill-checking::before {
+      background: transparent;
+      border: 1.5px solid rgba(55, 65, 81, 0.28);
+      border-top-color: var(--ink);
+      width: 7px;
+      height: 7px;
+      opacity: 1;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .pill-queued {
+      color: var(--faint);
+      background: #f6f6f4;
+    }
+
+    .pill-queued::before {
+      opacity: 0.45;
+    }
+
+    .pill.pop {
+      animation: pill-pop 0.38s var(--ease-spring);
+    }
+
+    @keyframes pill-pop {
+      0% { transform: scale(0.86); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Live monospace audit log line below table */
+    .live-log {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 2px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #17171a;
+      color: #d8d8de;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .live-log-prompt {
+      color: #5eead4;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .live-log-text {
+      color: #f4f4f5;
+    }
+
+    .live-log-text.muted {
+      color: #a1a1aa;
+    }
+
+    .live-log-caret {
+      width: 6px;
+      height: 13px;
+      background: #5eead4;
+      flex-shrink: 0;
+      opacity: 0.85;
+      animation: caret-blink 1s steps(2, start) infinite;
+    }
 
     .row-link {
       font-size: 13px;
@@ -368,6 +909,7 @@
       border-bottom: 1px solid var(--line-strong);
       padding-bottom: 1px;
       white-space: nowrap;
+      transition: border-color 0.16s ease, color 0.16s ease;
     }
 
     .row-link:hover { border-color: var(--ink); }
@@ -383,8 +925,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 13px 6px;
+      padding: 13px 8px;
+      border-radius: 6px;
       border-bottom: 1px solid #f0eee9;
+      transition: background 0.18s ease, transform 0.2s var(--ease-out);
+    }
+
+    .file-row:hover {
+      background: var(--surface-hover);
+      transform: translateX(3px);
     }
 
     .file-row:last-child { border-bottom: none; }
@@ -407,12 +956,73 @@
       margin: 14px 0 6px;
       padding: 18px 20px;
       background: var(--surface-tint);
+      border: 1px solid var(--line);
       border-radius: 8px;
       font-family: var(--mono);
       font-size: 12.5px;
-      line-height: 1.8;
+      line-height: 1.85;
       overflow-x: auto;
       color: var(--ink);
+    }
+
+    .csv-line {
+      display: block;
+      padding: 0 6px;
+      margin: 0 -6px;
+      border-radius: 4px;
+      transition: background 0.15s ease;
+    }
+
+    .csv-line:hover {
+      background: rgba(22, 22, 24, 0.05);
+    }
+
+    .csv-head {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .csv-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin: 12px 0 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-mini {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--ink);
+      background: var(--bg);
+    }
+
+    .copy-status {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--verified);
+      opacity: 0;
+      transform: translateY(2px);
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+    }
+
+    .copy-status.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .specimen-foot {
@@ -428,10 +1038,10 @@
       color: var(--muted);
     }
 
-    /* Editorial Sections (Canvas-direct, hairline-divided) */
+    /* Editorial Sections */
     section.band {
       border-top: 1px solid var(--line);
-      padding: 84px 0;
+      padding: 88px 0;
     }
 
     .split {
@@ -439,6 +1049,11 @@
       grid-template-columns: 0.9fr 1.25fr;
       gap: 56px;
       align-items: start;
+    }
+
+    .sticky-col {
+      position: sticky;
+      top: 98px;
     }
 
     h2 {
@@ -458,15 +1073,42 @@
     }
 
     .feature-list {
+      position: relative;
       border-top: 1px solid var(--line);
+    }
+
+    .feature-rail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--line);
+      border-radius: 2px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .feature-rail-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--ink);
+      transform-origin: 50% 0;
+      transform: scaleY(0);
+      transition: transform 0.25s linear;
     }
 
     .feature-item {
       display: grid;
-      grid-template-columns: 44px 1fr;
-      gap: 16px;
-      padding: 24px 0;
+      grid-template-columns: 52px 1fr;
+      gap: 14px;
+      padding: 26px 0 26px 20px;
       border-bottom: 1px solid var(--line);
+      transition: transform 0.28s var(--ease-out), opacity 0.6s var(--ease-out);
+    }
+
+    .feature-item:hover {
+      transform: translateX(4px);
     }
 
     .feature-num {
@@ -474,11 +1116,18 @@
       font-size: 12.5px;
       color: var(--faint);
       padding-top: 3px;
+      transition: color 0.3s ease;
+    }
+
+    .feature-item.is-visible .feature-num,
+    .feature-item:hover .feature-num {
+      color: var(--ink);
+      font-weight: 500;
     }
 
     .feature-item h3 {
-      margin: 0 0 6px;
-      font-size: 16px;
+      margin: 0 0 7px;
+      font-size: 16.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
     }
@@ -487,9 +1136,34 @@
       margin: 0;
       font-size: 14.5px;
       color: var(--muted);
+      line-height: 1.65;
     }
 
-    /* Typographic Metrics Strip (No cards) */
+    .inline-code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface-tint);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Scroll reveal utility (only hides when JS motion active) */
+    html.js-motion [data-reveal] {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.68s var(--ease-out), transform 0.68s var(--ease-out);
+      transition-delay: var(--reveal-delay, 0s);
+    }
+
+    html.js-motion [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Typographic Metrics Strip */
     .metrics-head {
       max-width: 560px;
       margin-bottom: 44px;
@@ -503,7 +1177,9 @@
     }
 
     .metric {
+      position: relative;
       padding: 28px 22px 28px 0;
+      transition: background 0.2s ease;
     }
 
     .metric + .metric {
@@ -511,13 +1187,46 @@
       border-left: 1px solid var(--line);
     }
 
+    .metric:hover .metric-val {
+      transform: translateY(-2px);
+    }
+
     .metric-val {
       font-family: var(--serif);
-      font-size: 46px;
+      font-size: 48px;
       line-height: 1;
       letter-spacing: -0.02em;
       color: var(--ink);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.26s var(--ease-out);
+    }
+
+    .metric-bar {
+      height: 2px;
+      width: 100%;
+      background: var(--line);
+      border-radius: 2px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .metric-bar-fill {
+      display: block;
+      height: 100%;
+      width: var(--bar, 100%);
+      background: var(--ink);
+      transform-origin: 0 50%;
+      transform: scaleX(1);
+      transition: transform 1.1s var(--ease-out);
+    }
+
+    .metric-bar-fill.is-verified {
+      background: var(--verified-dot);
+    }
+
+    html.js-motion .metrics-row:not(.is-visible) .metric-bar-fill {
+      transform: scaleX(0);
     }
 
     .metric-title {
@@ -548,6 +1257,10 @@
     }
 
     .closing-inner {
+      max-width: none;
+    }
+
+    .closing-copy {
       max-width: 620px;
     }
 
@@ -557,15 +1270,105 @@
       margin: 0 0 30px;
     }
 
-    .copy-status {
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--verified);
-      opacity: 0;
-      transition: opacity 0.2s ease;
+    .os-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
     }
 
-    .copy-status.show { opacity: 1; }
+    .btn-outline {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1 1 0;
+      min-width: 170px;
+      padding: 16px 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 0.2s ease, transform 0.2s var(--ease-out), box-shadow 0.24s var(--ease-out), background 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -18px rgba(22, 22, 24, 0.35);
+    }
+
+    .btn-outline.recommended {
+      border-color: var(--ink);
+      background: linear-gradient(180deg, #ffffff 0%, #f8f7f3 100%);
+      box-shadow: 0 10px 26px -22px rgba(22, 22, 24, 0.45);
+    }
+
+    .os-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-outline strong {
+      font-size: 15.5px;
+      font-weight: 600;
+    }
+
+    .os-dl {
+      font-size: 14px;
+      color: var(--faint);
+      transition: transform 0.22s var(--ease-out), color 0.2s ease;
+    }
+
+    .btn-outline:hover .os-dl {
+      transform: translateY(2px);
+      color: var(--ink);
+    }
+
+    .btn-outline span.os-meta {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+
+    .os-badge {
+      display: none;
+      position: absolute;
+      top: -9px;
+      right: 12px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .btn-outline.recommended .os-badge {
+      display: inline-block;
+    }
+
+    .closing .fine-print {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--faint);
+      max-width: 610px;
+      margin: 0 0 8px;
+    }
+
+    .fine-print a {
+      color: var(--muted);
+      text-underline-offset: 3px;
+      transition: color 0.15s ease;
+    }
+
+    .fine-print a:hover { color: var(--ink); }
 
     /* Footer */
     footer {
@@ -578,264 +1381,438 @@
     .footer-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
     @media (max-width: 820px) {
       .split { grid-template-columns: 1fr; gap: 32px; }
+      .sticky-col { position: static; }
       .metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .metric { padding: 22px 16px 22px 0; }
       .metric:nth-child(3) { padding-left: 0; border-left: none; border-top: 1px solid var(--line); }
       .metric:nth-child(4) { border-top: 1px solid var(--line); }
     }
 
-    @media (max-width: 600px) {
-      .container { padding: 0 20px; }
-      .nav-links { gap: 16px; font-size: 13px; }
-      .hero { padding-top: 56px; padding-bottom: 44px; }
+    @media (max-width: 640px) {
+      .container { padding: 0 18px; }
+      .nav { height: 58px; gap: 10px; }
+      .wordmark { font-size: 14.5px; gap: 7px; }
+      .wordmark span.ver { display: none; }
+      .nav-links { gap: 13px; font-size: 13px; }
+      .nav-links a[href="#how"],
+      .nav-links a[href="#accuracy"],
+      .nav-desk { display: none; }
+      .hero { padding-top: 48px; padding-bottom: 34px; }
+      .live-scope { width: 100%; }
+      .type-slot { min-width: 0; font-size: 12px; }
       section.band { padding: 56px 0; }
-      .tab-panel { padding: 8px 14px 16px; }
-      .clean-table th:first-child,
+      .specimen-top { padding: 12px 14px; }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        overflow: visible;
+      }
+      .tab {
+        padding: 7px 6px;
+        font-size: 12px;
+        text-align: center;
+      }
+      .tab-desk { display: none; }
+      .specimen-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .tab-panel { padding: 6px 14px 16px; }
+      .clean-table thead { display: none; }
+      .clean-table,
+      .clean-table tbody { display: block; width: 100%; }
+      .clean-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #f0eee9;
+      }
+      .clean-table tbody tr:last-child { border-bottom: none; }
+      .clean-table td {
+        padding: 0;
+        border-bottom: none;
+      }
       .clean-table td:first-child { display: none; }
+      .clean-table td:nth-child(2) { grid-column: 1 / -1; }
+      .clean-table td:nth-child(3) { justify-self: start; }
+      .clean-table td:nth-child(4) { justify-self: end; }
+      .live-log {
+        font-size: 11px;
+        white-space: normal;
+        word-break: break-word;
+      }
+      .file-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
       .metrics-row { grid-template-columns: 1fr; }
       .metric + .metric { padding-left: 0; border-left: none; border-top: 1px solid var(--line); }
+      .closing { padding: 64px 0 72px; }
+      .os-row { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .ticker-track { animation: none; }
+      .live-dot::after,
+      .type-caret,
+      .live-log-caret,
+      .pill-checking::before { animation: none !important; }
+      .btn-primary::before { display: none; }
+      .clean-table tbody tr,
+      .pill,
+      .feature-item,
+      .btn-outline,
+      .metric-val,
+      .metric-bar-fill,
+      .tab-indicator { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <header>
+  <header id="site-header">
     <div class="container nav">
-      <a class="wordmark" href="#top">Company Intel <span>v1.0.0</span></a>
+      <a class="wordmark" href="#top">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8.5l3.2 3.2L13 4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        Company Intel <span class="ver">v1.0.0</span>
+      </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#sample">Sample Output</a>
+        <a href="#sample">Sample<span class="nav-desk"> Output</span></a>
         <a href="#how">How It Works</a>
         <a href="#accuracy">Accuracy</a>
         <a href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">GitHub</a>
         <a href="#download">Download</a>
       </nav>
     </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="top">
-    <!-- Hero -->
-    <div class="container hero">
-      <p class="kicker">Free &amp; open source &middot; Windows, macOS &amp; Linux</p>
-      <h1>Your vendor list <em>never</em> leaves your computer.</h1>
-      <p class="lead">
-        Drop a messy Excel or CSV supplier list locally. Get back a dated audit folder&mdash;a 1-page sign-off PDF per company, a 4-tab Excel workbook with every fact&rsquo;s source and date, and flagged lookalikes held for review.
-      </p>
-      <div class="actions">
-        <a class="btn-primary" href="#download">Download free</a>
-        <a class="link-quiet" href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">Read the code on GitHub &rarr;</a>
-      </div>
-      <p class="hero-note">No account, no API key, no trial timer. Not sure yet? <a href="samples/sample-audit-folder.zip" download>Grab a sample audit folder</a> first.</p>
-    </div>
+    <div class="hero-backdrop">
+      <!-- Hero -->
+      <div class="container hero">
+        <div class="kicker-row hero-enter" style="--d: 0.02s;">
+          <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>Runs 100% offline</span>
+          <p class="kicker">Free &amp; open source &middot; Windows, macOS &amp; Linux</p>
+        </div>
 
-    <!-- Single Interactive Specimen -->
-    <div class="container specimen-wrap" id="sample">
-      <div class="specimen">
-        <div class="specimen-top">
-          <div class="tabs" role="tablist" aria-label="Sample audit folder views">
-            <button class="tab" role="tab" aria-selected="true" aria-controls="panel-results" id="tab-results" type="button">Audit Results (5)</button>
-            <button class="tab" role="tab" aria-selected="false" aria-controls="panel-files" id="tab-files" type="button">Audit Folder Files</button>
-            <button class="tab" role="tab" aria-selected="false" aria-controls="panel-input" id="tab-input" type="button">Messy Input CSV</button>
+        <h1 class="hero-enter" style="--d: 0.1s;">
+          Your vendor list <em>never<svg class="ink-underline" viewBox="0 0 160 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8.5 C 40 3.5, 118 2.5, 158 7.5" /></svg></em> leaves your computer.
+        </h1>
+
+        <p class="lead hero-enter" style="--d: 0.2s;">
+          Drop a messy Excel or CSV supplier list locally. Get back a dated audit folder&mdash;a 1-page sign-off PDF per company, a 4-tab Excel workbook with every fact&rsquo;s source and date, and flagged lookalikes held for review.
+        </p>
+
+        <div class="live-scope hero-enter" style="--d: 0.28s;" aria-label="Supported registries and outputs">
+          <span class="live-scope-label">Verifies against</span>
+          <span class="live-scope-sep" aria-hidden="true">/</span>
+          <span class="type-slot">
+            <span id="typewriter-text">UK Companies House (850k+ bulk rows)</span><span class="type-caret" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <div class="actions hero-enter" style="--d: 0.36s;">
+          <a class="btn-primary" href="#download">
+            Download free
+            <span class="btn-arrow" aria-hidden="true">&darr;</span>
+          </a>
+          <a class="link-quiet" href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">
+            Read the code on GitHub
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <p class="hero-note hero-enter" style="--d: 0.44s;">No account, no API key, no trial timer. Not sure yet? <a href="samples/sample-audit-folder.zip" download>Grab a sample audit folder</a> first.</p>
+      </div>
+
+      <!-- Subtle live registry & artifact ribbon -->
+      <div class="ticker-wrap" aria-label="Verified registries and audit deliverables">
+        <div class="ticker-track">
+          <div class="ticker-group">
+            <span class="ticker-item"><strong>UK Companies House</strong></span>
+            <span class="ticker-item"><strong>US SEC EDGAR</strong></span>
+            <span class="ticker-item"><strong>INSEE Sirene (FR)</strong></span>
+            <span class="ticker-item"><strong>GLEIF Level 2</strong></span>
+            <span class="ticker-item">1-page sign-off PDFs</span>
+            <span class="ticker-item">4-tab Excel workbook</span>
+            <span class="ticker-item">SHA-256 PACKET_MANIFEST.json</span>
+            <span class="ticker-item">Hard --offline mode</span>
+            <span class="ticker-item">Never guesses lookalikes</span>
           </div>
-          <span class="specimen-meta">Generated offline by intel 1.0.0 (synthetic demo)</span>
+          <div class="ticker-group" aria-hidden="true">
+            <span class="ticker-item"><strong>UK Companies House</strong></span>
+            <span class="ticker-item"><strong>US SEC EDGAR</strong></span>
+            <span class="ticker-item"><strong>INSEE Sirene (FR)</strong></span>
+            <span class="ticker-item"><strong>GLEIF Level 2</strong></span>
+            <span class="ticker-item">1-page sign-off PDFs</span>
+            <span class="ticker-item">4-tab Excel workbook</span>
+            <span class="ticker-item">SHA-256 PACKET_MANIFEST.json</span>
+            <span class="ticker-item">Hard --offline mode</span>
+            <span class="ticker-item">Never guesses lookalikes</span>
+          </div>
         </div>
+      </div>
 
-        <!-- Tab 1: Audit Results -->
-        <div class="tab-panel active" role="tabpanel" id="panel-results" aria-labelledby="tab-results">
-          <table class="clean-table">
-            <thead>
-              <tr>
-                <th>Row</th>
-                <th>Vendor</th>
-                <th>Disposition</th>
-                <th>Deliverable</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="mono">V-001</td>
-                <td>
-                  <span class="vendor-name">Meridian Cloud Systems Ltd</span>
-                  <span class="vendor-sub">GB &middot; LEI 549300DEMO0000000001 verified</span>
-                </td>
-                <td><span class="pill pill-verified">Verified</span></td>
-                <td><a class="row-link" href="samples/sample-meridian-signoff.pdf" target="_blank" rel="noopener">Open PDF</a></td>
-              </tr>
-              <tr>
-                <td class="mono">V-002</td>
-                <td>
-                  <span class="vendor-name">Northstar Labs</span>
-                  <span class="vendor-sub">GB &middot; Two similar companies found, held for human call</span>
-                </td>
-                <td><span class="pill pill-review">Needs Review</span></td>
-                <td><a class="row-link" href="samples/sample-northstar-review.pdf" target="_blank" rel="noopener">Open PDF</a></td>
-              </tr>
-              <tr>
-                <td class="mono">V-003</td>
-                <td>
-                  <span class="vendor-name">Apex Logistics</span>
-                  <span class="vendor-sub">GB &middot; Ambiguous name match, never silently merged</span>
-                </td>
-                <td><span class="pill pill-review">Needs Review</span></td>
-                <td><a class="row-link" href="samples/sample-audit-folder.zip" download>In ZIP</a></td>
-              </tr>
-              <tr>
-                <td class="mono">V-004</td>
-                <td>
-                  <span class="vendor-name">Beacon Precision Parts Ltd</span>
-                  <span class="vendor-sub">GB &middot; Missing filing, flagged instead of fabricated</span>
-                </td>
-                <td><span class="pill pill-missing">Unresolved</span></td>
-                <td><a class="row-link" href="samples/sample-audit-folder.zip" download>In ZIP</a></td>
-              </tr>
-              <tr>
-                <td class="mono">V-005</td>
-                <td>
-                  <span class="vendor-name">Synthetic Acme Holdings Inc</span>
-                  <span class="vendor-sub">US &middot; SEC CIK 0000999001 corroborated</span>
-                </td>
-                <td><span class="pill pill-verified">Verified</span></td>
-                <td><a class="row-link" href="samples/sample-vendor-audit.xlsx" download>In Excel</a></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <!-- Single Interactive Specimen -->
+      <div class="container specimen-wrap" id="sample">
+        <div class="specimen" id="specimen-window">
+          <div class="specimen-top">
+            <div class="tabs" role="tablist" aria-label="Sample audit folder views">
+              <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+              <button class="tab" role="tab" aria-selected="true" aria-controls="panel-results" id="tab-results" type="button" tabindex="0"><span class="tab-desk">Audit </span>Results (5)</button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="panel-files" id="tab-files" type="button" tabindex="-1"><span class="tab-desk">Audit Folder </span>Files</button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="panel-input" id="tab-input" type="button" tabindex="-1"><span class="tab-desk">Messy </span>Input CSV</button>
+            </div>
+            <div class="specimen-controls">
+              <span class="specimen-meta" id="specimen-status">Offline demo &middot; 5 rows audited</span>
+              <button class="btn-replay" id="btn-replay" type="button" title="Replay the offline verification pass">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Replay run
+              </button>
+            </div>
+            <div class="scan-progress" id="scan-progress" aria-hidden="true"></div>
+          </div>
 
-        <!-- Tab 2: Audit Folder Files -->
-        <div class="tab-panel" role="tabpanel" id="panel-files" aria-labelledby="tab-files">
-          <ul class="file-list">
-            <li class="file-row">
-              <div>
-                <span class="file-name">summary.xlsx</span>
-                <span class="file-desc">4-tab Excel workbook: Overview, Companies, Facts &amp; Sources, Review &amp; Flags</span>
-              </div>
-              <a class="row-link" href="samples/sample-vendor-audit.xlsx" download>Download (9.6 KB)</a>
-            </li>
-            <li class="file-row">
-              <div>
-                <span class="file-name">pdfs/0001_meridian-cloud-systems-ltd.pdf</span>
-                <span class="file-desc">1-page sign-off brief for a verified UK vendor with exact source dates</span>
-              </div>
-              <a class="row-link" href="samples/sample-meridian-signoff.pdf" target="_blank" rel="noopener">Open PDF</a>
-            </li>
-            <li class="file-row">
-              <div>
-                <span class="file-name">pdfs/0002_v-002.pdf</span>
-                <span class="file-desc">1-page review brief showing competing candidates for Northstar Labs</span>
-              </div>
-              <a class="row-link" href="samples/sample-northstar-review.pdf" target="_blank" rel="noopener">Open PDF</a>
-            </li>
-            <li class="file-row">
-              <div>
-                <span class="file-name">meridian-brief.html</span>
-                <span class="file-desc">Self-contained offline HTML version of the 1-page sign-off brief</span>
-              </div>
-              <a class="row-link" href="samples/sample-meridian-brief.html" target="_blank" rel="noopener">Open in browser</a>
-            </li>
-            <li class="file-row">
-              <div>
-                <span class="file-name">sample-audit-folder.zip</span>
-                <span class="file-desc">Complete folder with all 5 PDFs, summary.xlsx, and SHA-256 PACKET_MANIFEST.json</span>
-              </div>
-              <a class="row-link" href="samples/sample-audit-folder.zip" download>Download ZIP (21 KB)</a>
-            </li>
-          </ul>
-        </div>
+          <!-- Tab 1: Audit Results -->
+          <div class="tab-panel active" role="tabpanel" id="panel-results" aria-labelledby="tab-results">
+            <table class="clean-table" id="audit-table">
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Vendor</th>
+                  <th>Disposition</th>
+                  <th>Deliverable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-row="V-001" data-outcome="verified" data-final-label="Verified" data-final-sub="GB &middot; LEI 549300DEMO0000000001 verified" data-log="V-001 Meridian Cloud Systems Ltd -> verified (LEI 549300DEMO0000000001 matched local index)">
+                  <td class="mono">V-001</td>
+                  <td>
+                    <span class="vendor-name">Meridian Cloud Systems Ltd</span>
+                    <span class="vendor-sub">GB &middot; LEI 549300DEMO0000000001 verified</span>
+                  </td>
+                  <td><span class="pill pill-verified">Verified</span></td>
+                  <td><a class="row-link" href="samples/sample-meridian-signoff.pdf" target="_blank" rel="noopener">Open PDF</a></td>
+                </tr>
+                <tr data-row="V-002" data-outcome="review" data-final-label="Needs Review" data-final-sub="GB &middot; Two similar companies found, held for human call" data-log="V-002 Northstar Labs -> held for review (2 similar GB entities; refusing to guess)">
+                  <td class="mono">V-002</td>
+                  <td>
+                    <span class="vendor-name">Northstar Labs</span>
+                    <span class="vendor-sub">GB &middot; Two similar companies found, held for human call</span>
+                  </td>
+                  <td><span class="pill pill-review">Needs Review</span></td>
+                  <td><a class="row-link" href="samples/sample-northstar-review.pdf" target="_blank" rel="noopener">Open PDF</a></td>
+                </tr>
+                <tr data-row="V-003" data-outcome="review" data-final-label="Needs Review" data-final-sub="GB &middot; Ambiguous name match, never silently merged" data-log="V-003 Apex Logistics -> held for review (ambiguous name match; queued in summary.xlsx)">
+                  <td class="mono">V-003</td>
+                  <td>
+                    <span class="vendor-name">Apex Logistics</span>
+                    <span class="vendor-sub">GB &middot; Ambiguous name match, never silently merged</span>
+                  </td>
+                  <td><span class="pill pill-review">Needs Review</span></td>
+                  <td><a class="row-link" href="samples/sample-audit-folder.zip" download>In ZIP</a></td>
+                </tr>
+                <tr data-row="V-004" data-outcome="missing" data-final-label="Unresolved" data-final-sub="GB &middot; Missing filing, flagged instead of fabricated" data-log="V-004 Beacon Precision Parts Ltd -> unresolved (no matching filing in snapshot)">
+                  <td class="mono">V-004</td>
+                  <td>
+                    <span class="vendor-name">Beacon Precision Parts Ltd</span>
+                    <span class="vendor-sub">GB &middot; Missing filing, flagged instead of fabricated</span>
+                  </td>
+                  <td><span class="pill pill-missing">Unresolved</span></td>
+                  <td><a class="row-link" href="samples/sample-audit-folder.zip" download>In ZIP</a></td>
+                </tr>
+                <tr data-row="V-005" data-outcome="verified" data-final-label="Verified" data-final-sub="US &middot; SEC CIK 0000999001 corroborated" data-log="V-005 Synthetic Acme Holdings Inc -> verified (SEC CIK 0000999001 corroborated)">
+                  <td class="mono">V-005</td>
+                  <td>
+                    <span class="vendor-name">Synthetic Acme Holdings Inc</span>
+                    <span class="vendor-sub">US &middot; SEC CIK 0000999001 corroborated</span>
+                  </td>
+                  <td><span class="pill pill-verified">Verified</span></td>
+                  <td><a class="row-link" href="samples/sample-vendor-audit.xlsx" download>In Excel</a></td>
+                </tr>
+              </tbody>
+            </table>
 
-        <!-- Tab 3: Input CSV -->
-        <div class="tab-panel" role="tabpanel" id="panel-input" aria-labelledby="tab-input">
-          <pre class="csv-block">row_id,Company,Website,Country,LEI,CIK
-V-001,Meridian Cloud Systems Ltd,meridian-cloud.example,GB,549300DEMO0000000001,
-V-002,Northstar Labs,,GB,,
-V-003,Apex Logistics,,GB,,
-V-004,Beacon Precision Parts Ltd,,GB,,
-V-005,Synthetic Acme Holdings Inc,,US,,0000999001</pre>
-          <p style="font-size:13px; color:var(--muted); margin:10px 0 4px;">
-            <a class="row-link" href="samples/sample-input.csv" download>Download sample-input.csv</a>
-          </p>
-        </div>
+            <div class="live-log" aria-live="polite" aria-atomic="true">
+              <span class="live-log-prompt">intel --offline &gt;</span>
+              <span class="live-log-text" id="live-log-text">Done: 2 verified, 2 held for review, 1 unresolved &middot; PACKET_MANIFEST.json sealed</span>
+              <span class="live-log-caret" aria-hidden="true"></span>
+            </div>
+          </div>
 
-        <div class="specimen-foot">
-          <span>Every downloadable file above was generated by <strong>Company Intel v1.0.0</strong>.</span>
-          <a class="row-link" href="samples/sample-vendor-audit.xlsx" download>Download 4-tab Excel (.xlsx) &rarr;</a>
+          <!-- Tab 2: Audit Folder Files -->
+          <div class="tab-panel" role="tabpanel" id="panel-files" aria-labelledby="tab-files">
+            <ul class="file-list">
+              <li class="file-row">
+                <div>
+                  <span class="file-name">summary.xlsx</span>
+                  <span class="file-desc">4-tab Excel workbook: Overview, Companies, Facts &amp; Sources, Review &amp; Flags</span>
+                </div>
+                <a class="row-link" href="samples/sample-vendor-audit.xlsx" download>Download (9.6 KB)</a>
+              </li>
+              <li class="file-row">
+                <div>
+                  <span class="file-name">pdfs/0001_meridian-cloud-systems-ltd.pdf</span>
+                  <span class="file-desc">1-page sign-off brief for a verified UK vendor with exact source dates</span>
+                </div>
+                <a class="row-link" href="samples/sample-meridian-signoff.pdf" target="_blank" rel="noopener">Open PDF</a>
+              </li>
+              <li class="file-row">
+                <div>
+                  <span class="file-name">pdfs/0002_v-002.pdf</span>
+                  <span class="file-desc">1-page review brief showing competing candidates for Northstar Labs</span>
+                </div>
+                <a class="row-link" href="samples/sample-northstar-review.pdf" target="_blank" rel="noopener">Open PDF</a>
+              </li>
+              <li class="file-row">
+                <div>
+                  <span class="file-name">meridian-brief.html</span>
+                  <span class="file-desc">Self-contained offline HTML version of the 1-page sign-off brief</span>
+                </div>
+                <a class="row-link" href="samples/sample-meridian-brief.html" target="_blank" rel="noopener">Open in browser</a>
+              </li>
+              <li class="file-row">
+                <div>
+                  <span class="file-name">sample-audit-folder.zip</span>
+                  <span class="file-desc">Complete folder with all 5 PDFs, summary.xlsx, and SHA-256 PACKET_MANIFEST.json</span>
+                </div>
+                <a class="row-link" href="samples/sample-audit-folder.zip" download>Download ZIP (21 KB)</a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Tab 3: Input CSV -->
+          <div class="tab-panel" role="tabpanel" id="panel-input" aria-labelledby="tab-input">
+            <pre class="csv-block" id="sample-csv"><span class="csv-line csv-head">row_id,Company,Website,Country,LEI,CIK</span>
+<span class="csv-line">V-001,Meridian Cloud Systems Ltd,meridian-cloud.example,GB,549300DEMO0000000001,</span>
+<span class="csv-line">V-002,Northstar Labs,,GB,,</span>
+<span class="csv-line">V-003,Apex Logistics,,GB,,</span>
+<span class="csv-line">V-004,Beacon Precision Parts Ltd,,GB,,</span>
+<span class="csv-line">V-005,Synthetic Acme Holdings Inc,,US,,0000999001</span></pre>
+            <div class="csv-actions">
+              <a class="row-link" href="samples/sample-input.csv" download>Download sample-input.csv</a>
+              <button class="btn-mini" id="btn-copy-csv" type="button">Copy CSV</button>
+              <span class="copy-status" id="copy-status" role="status">Copied to clipboard</span>
+            </div>
+          </div>
+
+          <div class="specimen-foot">
+            <span>Every downloadable file above was generated by <strong>Company Intel v1.0.0</strong> (synthetic replay animation).</span>
+            <a class="row-link" href="samples/sample-vendor-audit.xlsx" download>Download 4-tab Excel (.xlsx) &rarr;</a>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- How It Works (Asymmetric editorial layout, no cards) -->
+    <!-- How It Works -->
     <section class="band" id="how">
       <div class="container split">
-        <div>
+        <div class="sticky-col" data-reveal>
           <h2>Simple enough for procurement. Strict enough for audit.</h2>
           <p class="section-note">
             No accounts, no API keys to start, and no SaaS database holding your supplier list.
           </p>
         </div>
-        <div class="feature-list">
-          <div class="feature-item">
+        <div class="feature-list" id="feature-list">
+          <div class="feature-rail" aria-hidden="true">
+            <div class="feature-rail-fill" id="feature-rail-fill"></div>
+          </div>
+          <div class="feature-item" data-reveal style="--reveal-delay: 0.05s;">
             <div class="feature-num">01</div>
             <div>
               <h3>Open locally without a terminal</h3>
-              <p>Double-click <span class="mono">Start-Company-Intel</span> on Windows, macOS, or Linux. A clean browser screen opens on <span class="mono">127.0.0.1</span> only, accepts <span class="mono">.xlsx</span> or <span class="mono">.csv</span>, and closes when you click Quit.</p>
+              <p>Double-click <span class="inline-code">Start-Company-Intel</span> on Windows, macOS, or Linux. A clean browser screen opens on <span class="inline-code">127.0.0.1</span> only, accepts <span class="inline-code">.xlsx</span> or <span class="inline-code">.csv</span>, and closes when you click Quit.</p>
             </div>
           </div>
-          <div class="feature-item">
+          <div class="feature-item" data-reveal style="--reveal-delay: 0.15s;">
             <div class="feature-num">02</div>
             <div>
               <h3>Hand over one dated audit folder</h3>
               <p>Approvers don&rsquo;t want dashboard screenshots. Forward a folder containing the 4-tab Excel workbook, one 1-page PDF per vendor, and a SHA-256 manifest recording every fact&rsquo;s source and retrieval date.</p>
             </div>
           </div>
-          <div class="feature-item">
+          <div class="feature-item" data-reveal style="--reveal-delay: 0.25s;">
             <div class="feature-num">03</div>
             <div>
               <h3>Scriptable offline CLI underneath</h3>
-              <p>The same single binary supports hard <span class="mono">--offline</span> mode, <span class="mono">intel verify</span> bundle checks, cell-level <span class="mono">explain</span>, and local bulk imports for UK Companies House, SEC EDGAR, GLEIF Level 2, and INSEE Sirene.</p>
+              <p>The same single binary supports hard <span class="inline-code">--offline</span> mode, <span class="inline-code">intel verify</span> bundle checks, cell-level <span class="inline-code">explain</span>, and local bulk imports for UK Companies House, SEC EDGAR, GLEIF Level 2, and INSEE Sirene.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Accuracy (Typographic strip, no cards) -->
+    <!-- Accuracy -->
     <section class="band" id="accuracy">
       <div class="container">
-        <div class="metrics-head">
+        <div class="metrics-head" data-reveal>
           <h2>Measured on a blind held-out cohort.</h2>
           <p class="section-note" style="max-width: 520px;">
             Before tagging v1.0.0, we scored against a disjoint multi-country cohort and real official government bulk archives on Linux, macOS, and Windows.
           </p>
         </div>
 
-        <div class="metrics-row">
+        <div class="metrics-row" id="metrics-row" data-reveal>
           <div class="metric">
-            <div class="metric-val">100%</div>
+            <div class="metric-val" data-count-type="percent" data-target="100" data-decimals="0">100%</div>
+            <div class="metric-bar" aria-hidden="true"><span class="metric-bar-fill is-verified" style="--bar: 100%;"></span></div>
             <div class="metric-title">Automatic precision</div>
             <div class="metric-sub">138 / 138 automatic matches correct (0 false positives).</div>
           </div>
           <div class="metric">
-            <div class="metric-val">86.3%</div>
+            <div class="metric-val" data-count-type="percent" data-target="86.3" data-decimals="1">86.3%</div>
+            <div class="metric-bar" aria-hidden="true"><span class="metric-bar-fill" style="--bar: 86.3%;"></span></div>
             <div class="metric-title">Automatic coverage</div>
             <div class="metric-sub">138 / 160 distinct corroborated entities across 13 countries.</div>
           </div>
           <div class="metric">
-            <div class="metric-val">0 / 56</div>
+            <div class="metric-val" data-count-type="ratio" data-target="56">0 / 56</div>
+            <div class="metric-bar" aria-hidden="true"><span class="metric-bar-fill is-verified" style="--bar: 100%;"></span></div>
             <div class="metric-title">False accepts on traps</div>
             <div class="metric-sub">16 conflicts and 40 lookalike or out-of-scope rows safely held.</div>
           </div>
           <div class="metric">
-            <div class="metric-val">850k</div>
+            <div class="metric-val" data-count-type="k" data-target="850">850k</div>
+            <div class="metric-bar" aria-hidden="true"><span class="metric-bar-fill" style="--bar: 100%;"></span></div>
             <div class="metric-title">Official UK bulk rows</div>
             <div class="metric-sub">Real Companies House ZIP imported offline in 19.8 seconds.</div>
           </div>
         </div>
 
-        <p class="scope-note">
+        <p class="scope-note" data-reveal style="--reveal-delay: 0.12s;">
           <strong>Honest scope:</strong> Company Intel verifies legal entity identity, status, filings, and identifiers from official public registries (GLEIF, SEC EDGAR, UK Companies House, INSEE Sirene, and first-party websites). It is not a sanctions, PEP, or adverse-media screening service.
         </p>
       </div>
@@ -844,23 +1821,37 @@ V-005,Synthetic Acme Holdings Inc,,US,,0000999001</pre>
     <!-- Download -->
     <section class="closing" id="download">
       <div class="container">
-        <div class="closing-inner">
-          <h2>Free to download. Open to inspect.</h2>
-          <p>
-            Pick your system, unzip, and double-click <span class="mono">Start-Company-Intel</span>. Your IT team can read every line of the code before anyone runs it.
-          </p>
-          <div class="os-row">
-            <a class="btn-outline" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-windows-x86_64.zip">
-              <strong>Windows</strong>
-              <span>64-bit &middot; 7 MB</span>
+        <div class="closing-inner" data-reveal>
+          <div class="closing-copy">
+            <h2>Free to download. Open to inspect.</h2>
+            <p>
+              Pick your system, unzip, and double-click <span class="inline-code">Start-Company-Intel</span>. Your IT team can read every line of the code before anyone runs it.
+            </p>
+          </div>
+          <div class="os-row" id="os-row">
+            <a class="btn-outline" data-os="windows" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-windows-x86_64.zip">
+              <span class="os-badge">Your OS</span>
+              <div class="os-top">
+                <strong>Windows</strong>
+                <span class="os-dl" aria-hidden="true">&darr;</span>
+              </div>
+              <span class="os-meta">64-bit &middot; 7 MB</span>
             </a>
-            <a class="btn-outline" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-macos-arm64.zip">
-              <strong>macOS</strong>
-              <span>Apple Silicon &middot; 7 MB</span>
+            <a class="btn-outline" data-os="macos" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-macos-arm64.zip">
+              <span class="os-badge">Your OS</span>
+              <div class="os-top">
+                <strong>macOS</strong>
+                <span class="os-dl" aria-hidden="true">&darr;</span>
+              </div>
+              <span class="os-meta">Apple Silicon &middot; 7 MB</span>
             </a>
-            <a class="btn-outline" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-linux-x86_64.zip">
-              <strong>Linux</strong>
-              <span>x86_64 &middot; 7 MB</span>
+            <a class="btn-outline" data-os="linux" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-linux-x86_64.zip">
+              <span class="os-badge">Your OS</span>
+              <div class="os-top">
+                <strong>Linux</strong>
+                <span class="os-dl" aria-hidden="true">&darr;</span>
+              </div>
+              <span class="os-meta">x86_64 &middot; 7 MB</span>
             </a>
           </div>
           <p class="fine-print">
@@ -878,23 +1869,432 @@ V-005,Synthetic Acme Holdings Inc,,US,,0000999001</pre>
   <footer>
     <div class="container footer-row">
       <span>Company Intel &middot; v1.0.0 &middot; MIT or Apache-2.0</span>
-      <a href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">Source on GitHub</a>
+      <div class="footer-links">
+        <a href="https://github.com/Dopethedev/company-intel/releases/latest" target="_blank" rel="noopener">Release notes</a>
+        <a href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">Source on GitHub</a>
+      </div>
     </div>
   </footer>
 
   <script>
     (function () {
+      var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------------------------------------------------------------
+         1. Live Typewriter in Hero
+      --------------------------------------------------------------- */
+      var phrases = [
+        "UK Companies House (850k+ bulk rows)",
+        "US SEC EDGAR (CIK & filings)",
+        "GLEIF Level 2 (LEI & parent links)",
+        "INSEE Sirene (French legal entities)",
+        "First-party websites & dated snapshots"
+      ];
+      var twEl = document.getElementById("typewriter-text");
+      if (twEl && !prefersReduced) {
+        var phraseIdx = 0;
+        var charIdx = phrases[0].length;
+        var deleting = false;
+        var twPaused = false;
+        var liveScopeBox = twEl.closest(".live-scope");
+        if (liveScopeBox) {
+          liveScopeBox.addEventListener("mouseenter", function () { twPaused = true; });
+          liveScopeBox.addEventListener("mouseleave", function () { twPaused = false; });
+        }
+
+        function tickTypewriter() {
+          if (twPaused) {
+            setTimeout(tickTypewriter, 250);
+            return;
+          }
+          var current = phrases[phraseIdx];
+          if (!deleting) {
+            charIdx++;
+            twEl.textContent = current.slice(0, charIdx);
+            if (charIdx >= current.length) {
+              deleting = true;
+              setTimeout(tickTypewriter, 2200);
+              return;
+            }
+            setTimeout(tickTypewriter, 36 + Math.random() * 26);
+          } else {
+            charIdx--;
+            twEl.textContent = current.slice(0, charIdx);
+            if (charIdx <= 0) {
+              deleting = false;
+              phraseIdx = (phraseIdx + 1) % phrases.length;
+              setTimeout(tickTypewriter, 260);
+              return;
+            }
+            setTimeout(tickTypewriter, 20);
+          }
+        }
+        setTimeout(function () {
+          deleting = true;
+          tickTypewriter();
+        }, 2300);
+      }
+
+      /* ---------------------------------------------------------------
+         2. Sticky Header Shadow, Scroll Progress & Active Nav Link
+      --------------------------------------------------------------- */
+      var header = document.getElementById("site-header");
+      var progressBar = document.getElementById("scroll-progress");
+      var navSectionLinks = Array.prototype.slice.call(
+        document.querySelectorAll('.nav-links a[href^="#"]')
+      );
+      var featureList = document.getElementById("feature-list");
+      var featureRailFill = document.getElementById("feature-rail-fill");
+      var scrollTicking = false;
+
+      function updateScrollUI() {
+        scrollTicking = false;
+        var y = window.scrollY || window.pageYOffset || 0;
+        if (header) header.classList.toggle("scrolled", y > 12);
+
+        if (progressBar) {
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+          progressBar.style.transform = "scaleX(" + pct.toFixed(4) + ")";
+        }
+
+        if (featureList && featureRailFill) {
+          var rect = featureList.getBoundingClientRect();
+          var vh = window.innerHeight || 800;
+          var raw = (vh * 0.72 - rect.top) / Math.max(1, rect.height * 0.85);
+          var clamped = Math.min(1, Math.max(0, raw));
+          featureRailFill.style.transform = "scaleY(" + clamped.toFixed(4) + ")";
+        }
+
+        // Highlight active section nav link
+        var activeId = "";
+        for (var i = 0; i < navSectionLinks.length; i++) {
+          var href = navSectionLinks[i].getAttribute("href");
+          var sec = href ? document.querySelector(href) : null;
+          if (!sec) continue;
+          var top = sec.getBoundingClientRect().top;
+          if (top <= 160) activeId = href;
+        }
+        navSectionLinks.forEach(function (link) {
+          link.classList.toggle("active", link.getAttribute("href") === activeId);
+        });
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          window.requestAnimationFrame(updateScrollUI);
+        }
+      }, { passive: true });
+      updateScrollUI();
+
+      /* ---------------------------------------------------------------
+         3. Sliding-Indicator Accessible Tabs (with Arrow Key Nav)
+      --------------------------------------------------------------- */
       var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-      tabs.forEach(function (tab) {
-        tab.addEventListener("click", function () {
-          tabs.forEach(function (t) {
-            var active = t === tab;
-            t.setAttribute("aria-selected", active ? "true" : "false");
-            var panel = document.getElementById(t.getAttribute("aria-controls"));
-            if (panel) panel.classList.toggle("active", active);
-          });
+      var tabIndicator = document.getElementById("tab-indicator");
+
+      function moveIndicator(tab) {
+        if (!tabIndicator || !tab) return;
+        tabIndicator.style.width = tab.offsetWidth + "px";
+        tabIndicator.style.transform = "translateX(" + (tab.offsetLeft - 3) + "px)";
+      }
+
+      function activateTab(tab, focusTab) {
+        tabs.forEach(function (t) {
+          var active = t === tab;
+          t.setAttribute("aria-selected", active ? "true" : "false");
+          t.setAttribute("tabindex", active ? "0" : "-1");
+          var panel = document.getElementById(t.getAttribute("aria-controls"));
+          if (panel) panel.classList.toggle("active", active);
+        });
+        moveIndicator(tab);
+        if (focusTab) tab.focus();
+      }
+
+      tabs.forEach(function (tab, idx) {
+        tab.addEventListener("click", function () { activateTab(tab, false); });
+        tab.addEventListener("keydown", function (e) {
+          var nextIdx = -1;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== -1) {
+            e.preventDefault();
+            activateTab(tabs[nextIdx], true);
+          }
         });
       });
+
+      var initialTab = document.querySelector('[role="tab"][aria-selected="true"]') || tabs[0];
+      moveIndicator(initialTab);
+      window.addEventListener("resize", function () {
+        var current = document.querySelector('[role="tab"][aria-selected="true"]');
+        if (current) moveIndicator(current);
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          var current = document.querySelector('[role="tab"][aria-selected="true"]');
+          if (current) moveIndicator(current);
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         4. Interactive Specimen Replay (Offline Verification Animation)
+      --------------------------------------------------------------- */
+      var auditTable = document.getElementById("audit-table");
+      var btnReplay = document.getElementById("btn-replay");
+      var scanProgress = document.getElementById("scan-progress");
+      var specimenStatus = document.getElementById("specimen-status");
+      var liveLogText = document.getElementById("live-log-text");
+      var replayTimers = [];
+      var replayRunning = false;
+      var autoReplayed = false;
+
+      function clearReplayTimers() {
+        while (replayTimers.length) clearTimeout(replayTimers.pop());
+      }
+
+      function setFinalState(row) {
+        var outcome = row.getAttribute("data-outcome");
+        var label = row.getAttribute("data-final-label");
+        var sub = row.getAttribute("data-final-sub");
+        var subEl = row.querySelector(".vendor-sub");
+        var pillEl = row.querySelector(".pill");
+        row.classList.remove("is-checking");
+        if (subEl && sub) subEl.textContent = sub;
+        if (pillEl) {
+          pillEl.className = "pill pill-" + outcome;
+          pillEl.textContent = label;
+        }
+      }
+
+      function runReplay() {
+        if (!auditTable || prefersReduced) return;
+        clearReplayTimers();
+        replayRunning = true;
+
+        // Ensure Audit Results tab is visible when replaying
+        var resultsTab = document.getElementById("tab-results");
+        if (resultsTab && resultsTab.getAttribute("aria-selected") !== "true") {
+          activateTab(resultsTab, false);
+        }
+
+        if (btnReplay) {
+          btnReplay.classList.remove("spinning");
+          void btnReplay.offsetWidth;
+          btnReplay.classList.add("spinning");
+        }
+
+        var rows = Array.prototype.slice.call(auditTable.querySelectorAll("tbody tr"));
+        rows.forEach(function (row) {
+          row.classList.remove("is-checking", "is-settled-verified", "is-settled-review", "is-settled-missing");
+          var subEl = row.querySelector(".vendor-sub");
+          var pillEl = row.querySelector(".pill");
+          if (subEl) subEl.textContent = "Queued in local batch...";
+          if (pillEl) {
+            pillEl.className = "pill pill-queued";
+            pillEl.textContent = "Queued";
+          }
+        });
+
+        if (scanProgress) {
+          scanProgress.classList.add("running");
+          scanProgress.style.transform = "scaleX(0.06)";
+        }
+        if (specimenStatus) specimenStatus.textContent = "Replaying offline check... 0 / " + rows.length;
+        if (liveLogText) {
+          liveLogText.textContent = "Loaded sample-input.csv (5 rows) into local SQLite index...";
+          liveLogText.classList.add("muted");
+        }
+
+        var stepDuration = 680;
+        var initialDelay = 280;
+
+        rows.forEach(function (row, i) {
+          var startAt = initialDelay + i * stepDuration;
+          var settleAt = startAt + 420;
+          var rowId = row.getAttribute("data-row");
+
+          replayTimers.push(setTimeout(function () {
+            row.classList.add("is-checking");
+            var subEl = row.querySelector(".vendor-sub");
+            var pillEl = row.querySelector(".pill");
+            if (subEl) subEl.textContent = "Checking local registry snapshots...";
+            if (pillEl) {
+              pillEl.className = "pill pill-checking";
+              pillEl.textContent = "Checking";
+            }
+            if (scanProgress) {
+              var p = (i + 0.55) / rows.length;
+              scanProgress.style.transform = "scaleX(" + p.toFixed(3) + ")";
+            }
+            if (liveLogText) {
+              liveLogText.textContent = "Scanning " + rowId + " against local GLEIF / Companies House / SEC index...";
+              liveLogText.classList.add("muted");
+            }
+          }, startAt));
+
+          replayTimers.push(setTimeout(function () {
+            setFinalState(row);
+            var outcome = row.getAttribute("data-outcome");
+            var pillEl = row.querySelector(".pill");
+            row.classList.add("is-settled-" + outcome);
+            if (pillEl) pillEl.classList.add("pop");
+            if (scanProgress) {
+              var p = (i + 1) / rows.length;
+              scanProgress.style.transform = "scaleX(" + p.toFixed(3) + ")";
+            }
+            if (specimenStatus) specimenStatus.textContent = "Replaying offline check... " + (i + 1) + " / " + rows.length;
+            if (liveLogText) {
+              liveLogText.textContent = row.getAttribute("data-log") || "";
+              liveLogText.classList.remove("muted");
+            }
+          }, settleAt));
+        });
+
+        replayTimers.push(setTimeout(function () {
+          replayRunning = false;
+          if (specimenStatus) specimenStatus.textContent = "Offline demo · 5 rows audited";
+          if (liveLogText) {
+            liveLogText.textContent = "Done: 2 verified, 2 held for review, 1 unresolved · PACKET_MANIFEST.json sealed";
+            liveLogText.classList.remove("muted");
+          }
+          if (scanProgress) {
+            setTimeout(function () {
+              if (!replayRunning) {
+                scanProgress.classList.remove("running");
+                scanProgress.style.transform = "scaleX(0)";
+              }
+            }, 450);
+          }
+        }, initialDelay + rows.length * stepDuration + 220));
+      }
+
+      if (btnReplay) {
+        btnReplay.addEventListener("click", runReplay);
+      }
+
+      /* ---------------------------------------------------------------
+         5. Scroll Reveal + One-time Specimen Replay + Metric Count-Up
+      --------------------------------------------------------------- */
+      function animateMetric(el) {
+        var type = el.getAttribute("data-count-type");
+        var target = parseFloat(el.getAttribute("data-target") || "0");
+        var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
+        var duration = 1050;
+        var start = performance.now();
+
+        function frame(now) {
+          var t = Math.min(1, (now - start) / duration);
+          // Ease out quart
+          var eased = 1 - Math.pow(1 - t, 4);
+          var val = target * eased;
+
+          if (type === "percent") {
+            el.textContent = val.toFixed(decimals) + "%";
+          } else if (type === "ratio") {
+            el.textContent = "0 / " + Math.round(val);
+          } else if (type === "k") {
+            el.textContent = Math.round(val) + "k";
+          }
+
+          if (t < 1) {
+            window.requestAnimationFrame(frame);
+          } else {
+            if (type === "percent") el.textContent = target.toFixed(decimals) + "%";
+            else if (type === "ratio") el.textContent = "0 / " + Math.round(target);
+            else if (type === "k") el.textContent = Math.round(target) + "k";
+          }
+        }
+        window.requestAnimationFrame(frame);
+      }
+
+      if (!prefersReduced && "IntersectionObserver" in window) {
+        var revealObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            if (entry.target.id === "metrics-row") {
+              var vals = entry.target.querySelectorAll("[data-count-type]");
+              vals.forEach(animateMetric);
+            }
+            revealObs.unobserve(entry.target);
+          });
+        }, { threshold: 0.18, rootMargin: "0px 0px -30px 0px" });
+
+        document.querySelectorAll("[data-reveal]").forEach(function (el) {
+          revealObs.observe(el);
+        });
+
+        var specimenWin = document.getElementById("specimen-window");
+        if (specimenWin) {
+          var specObs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting && !autoReplayed) {
+                autoReplayed = true;
+                setTimeout(runReplay, 450);
+                specObs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.35 });
+          specObs.observe(specimenWin);
+        }
+      } else {
+        document.querySelectorAll("[data-reveal]").forEach(function (el) {
+          el.classList.add("is-visible");
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         6. Copy Sample CSV Button
+      --------------------------------------------------------------- */
+      var btnCopyCsv = document.getElementById("btn-copy-csv");
+      var sampleCsv = document.getElementById("sample-csv");
+      var copyStatus = document.getElementById("copy-status");
+      var copyTimer = null;
+
+      if (btnCopyCsv && sampleCsv) {
+        btnCopyCsv.addEventListener("click", function () {
+          var text = sampleCsv.textContent || "";
+          function showCopied() {
+            if (!copyStatus) return;
+            copyStatus.classList.add("show");
+            if (copyTimer) clearTimeout(copyTimer);
+            copyTimer = setTimeout(function () {
+              copyStatus.classList.remove("show");
+            }, 2200);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showCopied).catch(function () {});
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); showCopied(); } catch (err) {}
+            document.body.removeChild(ta);
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         7. Subtle Visitor OS Highlight on Download Cards
+      --------------------------------------------------------------- */
+      var ua = (navigator.userAgent || "").toLowerCase();
+      var platform = (navigator.platform || "").toLowerCase();
+      var detectedOs = "";
+      if (ua.indexOf("win") !== -1 || platform.indexOf("win") !== -1) detectedOs = "windows";
+      else if (ua.indexOf("mac") !== -1 || platform.indexOf("mac") !== -1) detectedOs = "macos";
+      else if (ua.indexOf("linux") !== -1 || platform.indexOf("linux") !== -1) detectedOs = "linux";
+
+      if (detectedOs) {
+        var card = document.querySelector('#os-row [data-os="' + detectedOs + '"]');
+        if (card) card.classList.add("recommended");
+      }
     })();
   </script>
 </body>
