@@ -95,10 +95,18 @@ pub struct ReqwestTransport {
 impl ReqwestTransport {
     pub fn new(timeout_secs: u64, max_redirects: usize) -> Result<Self> {
         let redirect_policy = reqwest::redirect::Policy::custom(move |attempt| {
-            if attempt.previous().len() >= max_redirects {
+            if attempt.previous().len() > max_redirects {
                 return attempt.error(std::io::Error::other(format!(
                     "redirect limit exceeded ({max_redirects})"
                 )));
+            }
+            if let Some(prev) = attempt.previous().last() {
+                if prev.scheme() == "https" && attempt.url().scheme() == "http" {
+                    return attempt.error(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        "HTTPS to HTTP redirect downgrade blocked",
+                    ));
+                }
             }
             if let Err(err) = validate_outbound_url(attempt.url()) {
                 return attempt.error(std::io::Error::new(
@@ -110,6 +118,7 @@ impl ReqwestTransport {
         });
 
         let client = reqwest::Client::builder()
+            .no_proxy()
             .timeout(Duration::from_secs(timeout_secs))
             .connect_timeout(Duration::from_secs(10))
             .redirect(redirect_policy)

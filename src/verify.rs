@@ -323,6 +323,14 @@ pub(crate) fn verify_manifest_bundle_detailed(
                     .to_string(),
             );
         }
+        if rep.dataset_namespace.as_deref() == Some("normal")
+            && rep.sample_dataset_configured == Some(true)
+        {
+            rep.errors.push(
+                "manifest dataset_namespace='normal' contradicts sample_dataset_configured=true"
+                    .to_string(),
+            );
+        }
     }
 
     let csv_rel = man
@@ -381,19 +389,59 @@ pub(crate) fn verify_manifest_bundle_detailed(
         }
     };
 
-    if !csv_path.exists() {
-        rep.errors.push(format!(
-            "missing companion CSV file '{}'",
-            csv_path.display()
-        ));
-    }
-    if !ev_path.exists() {
-        rep.errors.push(format!(
-            "missing companion evidence JSONL file '{}'",
-            ev_path.display()
-        ));
-    }
-    if !csv_path.exists() || !ev_path.exists() {
+    // Reject symlinks anywhere along the path (leaf or intermediate directory) before reading.
+    let check_no_symlink =
+        |base: &Path, target: &Path, label: &str| -> std::result::Result<(), String> {
+            let Ok(rel_tail) = target.strip_prefix(base) else {
+                return Err(format!("{label} escaped bundle root"));
+            };
+            let mut cur = base.to_path_buf();
+            for comp in rel_tail.components() {
+                cur.push(comp);
+                match std::fs::symlink_metadata(&cur) {
+                    Ok(meta) => {
+                        if meta.file_type().is_symlink() {
+                            return Err(format!(
+                                "{label} uses disallowed symlink '{}'",
+                                cur.display()
+                            ));
+                        }
+                    }
+                    Err(_) => {
+                        return Err(format!(
+                            "missing companion {label} file '{}'",
+                            target.display()
+                        ));
+                    }
+                }
+            }
+            match std::fs::symlink_metadata(target) {
+                Ok(meta) if meta.is_file() => Ok(()),
+                Ok(_) => Err(format!(
+                    "companion {label} path '{}' is not a regular file",
+                    target.display()
+                )),
+                Err(_) => Err(format!(
+                    "missing companion {label} file '{}'",
+                    target.display()
+                )),
+            }
+        };
+    let csv_ok = match check_no_symlink(base_dir, &csv_path, "CSV") {
+        Ok(()) => true,
+        Err(msg) => {
+            rep.errors.push(msg);
+            false
+        }
+    };
+    let ev_ok = match check_no_symlink(base_dir, &ev_path, "evidence JSONL") {
+        Ok(()) => true,
+        Err(msg) => {
+            rep.errors.push(msg);
+            false
+        }
+    };
+    if !csv_ok || !ev_ok {
         return Ok((rep, None));
     }
 

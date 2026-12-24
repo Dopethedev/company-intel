@@ -535,9 +535,12 @@ fn process_decisions_csv(
     // Phase 2: validate EVERY action against one consistent SQLite snapshot and commit atomically (unless preview).
     store.with_conn(|conn| {
         let tx = if preview {
-            None
-        } else {
             Some(conn.unchecked_transaction()?)
+        } else {
+            Some(rusqlite::Transaction::new_unchecked(
+                conn,
+                rusqlite::TransactionBehavior::Immediate,
+            )?)
         };
         let reader: &rusqlite::Connection = tx.as_deref().unwrap_or(conn);
 
@@ -800,6 +803,14 @@ fn process_decisions_csv(
                     updated.review_note = pa.note.clone();
                     updated.fields.clear();
                     updated.competing_fields.clear();
+                    updated.conflicts.clear();
+                    for jb in &mut updated.job_boards {
+                        jb.ownership_verified = false;
+                        jb.board_scope_note = Some(
+                            "Candidate rejected during review; board ownership is unverified."
+                                .to_string(),
+                        );
+                    }
                     for wf in preserved_site {
                         updated.fields.entry(wf.field_name.clone()).or_insert(wf);
                     }
@@ -891,7 +902,8 @@ fn process_decisions_csv(
 
         let mut final_output_ver = cur_output_ver as u64;
 
-        if let Some(tx) = tx {
+        if !preview {
+            if let Some(tx) = tx {
             if !plans.is_empty() {
                 let mut dv = 0i64;
                 let mut dr = 0i64;
@@ -1012,6 +1024,7 @@ fn process_decisions_csv(
                 final_output_ver = (cur_output_ver + 1) as u64;
             }
             tx.commit()?;
+            }
         }
 
         Ok(ApplyDecisionsReport {

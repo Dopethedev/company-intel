@@ -273,7 +273,7 @@ fn find_matching_ch_version_in_conn(
             (None, None) => ds.version == base_version || ds.version.starts_with(&prefix),
             _ => false,
         };
-        if same_date || ds.version == base_version || ds.version.starts_with(&prefix) {
+        if same_date {
             return Ok(Some(ds));
         }
     }
@@ -969,6 +969,11 @@ impl Store {
         byte_size: u64,
         rows: &[SecTickerRow],
     ) -> Result<()> {
+        if !matches!(namespace, "normal" | "sample") {
+            return Err(IntelError::Dataset(format!(
+                "invalid dataset namespace '{namespace}' (expected 'normal' or 'sample')"
+            )));
+        }
         if version.trim().is_empty() {
             return Err(IntelError::Dataset(
                 "SEC tickers snapshot version cannot be empty".into(),
@@ -979,8 +984,30 @@ impl Store {
                 "refusing to activate empty SEC tickers snapshot (0 rows); active snapshot preserved".into(),
             ));
         }
+        let _lock = acquire_datasets_lock(&self.data_dir, &self.db_path)?;
         self.with_conn(|conn| {
-            let tx = conn.unchecked_transaction()?;
+            let tx = rusqlite::Transaction::new_unchecked(conn, rusqlite::TransactionBehavior::Immediate)?;
+            // Refuse overwriting an existing snapshot belonging to a different namespace or quarantined.
+            let existing: Option<(String, i64)> = tx
+                .query_row(
+                    "SELECT dataset_namespace, quarantined FROM datasets
+                     WHERE dataset_id = 'sec-tickers' AND version = ?1",
+                    params![version],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .ok();
+            if let Some((existing_ns, quarantined)) = existing {
+                if existing_ns != namespace {
+                    return Err(IntelError::Dataset(format!(
+                        "refusing to overwrite sec-tickers@{version} in namespace '{existing_ns}' from namespace '{namespace}'"
+                    )));
+                }
+                if quarantined != 0 {
+                    return Err(IntelError::Dataset(format!(
+                        "refusing to overwrite quarantined sec-tickers@{version}"
+                    )));
+                }
+            }
             tx.execute(
                 "DELETE FROM sec_tickers WHERE dataset_version = ?1",
                 params![version],
@@ -998,9 +1025,11 @@ impl Store {
                             row.ticker
                         ))
                     })?;
+                    let norm_cik = crate::normalize::normalize_cik(&row.cik)
+                        .unwrap_or_else(|| row.cik.trim().to_string());
                     stmt.execute(params![
                         version,
-                        row.cik,
+                        norm_cik,
                         norm_tk,
                         row.name.trim(),
                         normalize_name_for_retrieval(&row.name),
@@ -1008,6 +1037,11 @@ impl Store {
                     ])?;
                 }
             }
+            let persisted_count: i64 = tx.query_row(
+                "SELECT COUNT(*) FROM sec_tickers WHERE dataset_version = ?1",
+                params![version],
+                |r| r.get(0),
+            )?;
             tx.execute(
                 "UPDATE datasets SET is_active = 0
                  WHERE dataset_id = 'sec-tickers' AND dataset_namespace = ?1",
@@ -1026,7 +1060,7 @@ impl Store {
                     effective_date,
                     sha256,
                     byte_size as i64,
-                    rows.len() as i64,
+                    persisted_count,
                     namespace,
                     origin_kind,
                 ],

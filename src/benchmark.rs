@@ -476,6 +476,11 @@ pub async fn run_scale_benchmark(
     phase: &str,
     bench_dir_override: Option<&Path>,
 ) -> Result<ScaleMetrics> {
+    if rows > 0 && unique == 0 {
+        return Err(IntelError::InvalidInput(
+            "benchmark 'unique' must be >= 1 when 'rows' > 0".to_string(),
+        ));
+    }
     let tmp_guard;
     let bench_dir = match bench_dir_override {
         Some(p) => p.to_path_buf(),
@@ -505,7 +510,12 @@ pub async fn run_scale_benchmark(
         "cold" => vec!["cold"],
         "warm-online" => vec!["warm-online"],
         "warm-offline" => vec!["warm-offline"],
-        _ => vec!["cold", "warm-online", "warm-offline"],
+        "combined" => vec!["cold", "warm-online", "warm-offline"],
+        other => {
+            return Err(IntelError::InvalidInput(format!(
+                "unknown benchmark phase '{other}' (expected combined, cold, warm-online, warm-offline)"
+            )));
+        }
     };
 
     let mut phases = Vec::new();

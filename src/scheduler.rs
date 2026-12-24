@@ -202,12 +202,46 @@ impl Scheduler {
             self.store.record_coalesced(&spec.provider)?;
             loop {
                 let notified = slot.notify.notified();
+                tokio::pin!(notified);
+                notified.as_mut().enable();
                 if let Some(res) = slot.result.lock().unwrap().as_ref() {
                     return clone_result(res);
                 }
                 notified.await;
             }
         }
+
+        struct InFlightGuard<'a> {
+            in_flight: &'a Mutex<HashMap<String, Arc<InFlightSlot>>>,
+            cache_key: String,
+            slot: Arc<InFlightSlot>,
+            finished: bool,
+        }
+        impl Drop for InFlightGuard<'_> {
+            fn drop(&mut self) {
+                if !self.finished {
+                    if let Ok(mut rguard) = self.slot.result.lock() {
+                        if rguard.is_none() {
+                            *rguard = Some(Err(IntelError::Transport {
+                                url: "coalesced".to_string(),
+                                message: "leader fetch cancelled or panicked".to_string(),
+                            }));
+                        }
+                    }
+                    if let Ok(mut map) = self.in_flight.lock() {
+                        map.remove(&self.cache_key);
+                    }
+                    self.slot.notify.notify_waiters();
+                }
+            }
+        }
+
+        let mut guard = InFlightGuard {
+            in_flight: &self.in_flight,
+            cache_key: cache_key.clone(),
+            slot: slot.clone(),
+            finished: false,
+        };
 
         let res = self.execute_live_fetch(&spec, &cache_key).await;
 
@@ -220,6 +254,7 @@ impl Scheduler {
             let mut map = self.in_flight.lock().expect("in_flight mutex poisoned");
             map.remove(&cache_key);
         }
+        guard.finished = true;
         slot.notify.notify_waiters();
         res
     }
@@ -270,21 +305,32 @@ impl Scheduler {
             .await
             .map_err(|_| IntelError::Fatal("scheduler semaphore closed".to_string()))?;
 
-        // Reserve request budget atomically before dispatch (cannot overspend under concurrency).
-        self.reserve_request_slot()?;
-
         // Cross-process pace coordination via advisory file lock on data_dir/locks/<provider>.lock.
-        let wait_ms = self.reserve_provider_pace(&spec.provider, spec.default_rps)?;
+        let max_ms = if !self.fast_fail_cooldown && !self.is_synthetic() {
+            Some(self.config.max_wait_secs.saturating_mul(1000))
+        } else {
+            None
+        };
+        let wait_ms = self.reserve_provider_pace(&spec.provider, spec.default_rps, max_ms)?;
         if wait_ms > 0 && !self.fast_fail_cooldown && !self.is_synthetic() {
-            let max_ms = self.config.max_wait_secs.saturating_mul(1000);
-            if wait_ms > max_ms {
-                return Err(IntelError::RateLimited {
-                    provider: spec.provider.clone(),
-                    retry_after_secs: wait_ms / 1000,
-                });
-            }
             tokio::time::sleep(std::time::Duration::from_millis(wait_ms)).await;
         }
+
+        // Re-check persisted provider cooldown AFTER pacing wait in case another request hit 429.
+        let check_now = self.clock.now();
+        if let Some(st) = self.store.get_provider_state(&spec.provider)? {
+            if let Some(until) = st.cooldown_until {
+                if until > check_now {
+                    return Err(IntelError::Cooldown {
+                        provider: spec.provider.clone(),
+                        until: until.to_rfc3339(),
+                    });
+                }
+            }
+        }
+
+        // Reserve request budget atomically right before dispatch (never burns budget on unsent paced calls).
+        self.reserve_request_slot()?;
 
         let req = HttpRequest {
             url: spec.url.clone(),
@@ -338,6 +384,13 @@ impl Scheduler {
                     content_retained: true,
                 });
             }
+            let detail = format!("unexpected HTTP 304 without cached entry from {}", spec.url);
+            self.store
+                .record_failure(&spec.provider, done_now, false, 0, &detail)?;
+            return Err(IntelError::Transport {
+                url: spec.url.clone(),
+                message: detail,
+            });
         }
 
         // Handle 429 / 503 throttling: honor Retry-After, persist cooldown, NEVER negative-cache!
@@ -361,8 +414,8 @@ impl Scheduler {
             });
         }
 
-        // Handle other 5xx / 401 / 403 / 4xx non-definitive errors: record failure, NEVER negative-cache!
-        if resp.status >= 500 || matches!(resp.status, 401 | 403 | 408 | 422 | 400) {
+        // Handle any other non-2xx status (except definitive 404/410 below): NEVER positive-cache!
+        if !matches!(resp.status, 200..=299 | 404 | 410) {
             let detail = format!("HTTP {} from {}", resp.status, spec.url);
             let cooldown = if resp.status >= 500 {
                 self.compute_backoff_secs(&spec.provider, None)
@@ -480,7 +533,12 @@ impl Scheduler {
     }
 
     /// Coordinate pacing across local processes sharing the same state directory using advisory file locking.
-    fn reserve_provider_pace(&self, provider: &str, default_rps: f64) -> Result<u64> {
+    fn reserve_provider_pace(
+        &self,
+        provider: &str,
+        default_rps: f64,
+        max_wait_ms: Option<u64>,
+    ) -> Result<u64> {
         let locks_dir = self.config.locks_dir();
         let _ = std::fs::create_dir_all(&locks_dir);
         let safe_name: String = provider
@@ -517,6 +575,15 @@ impl Scheduler {
             now
         };
         let wait_ms = (scheduled_at - now).num_milliseconds().max(0) as u64;
+        if let Some(limit_ms) = max_wait_ms {
+            if wait_ms > limit_ms {
+                let _ = FileExt::unlock(&file);
+                return Err(IntelError::RateLimited {
+                    provider: provider.to_string(),
+                    retry_after_secs: wait_ms / 1000,
+                });
+            }
+        }
         let next_allowed = scheduled_at + Duration::milliseconds(spacing_ms);
         self.store.record_attempt_and_pace(provider, next_allowed)?;
         let _ = FileExt::unlock(&file);
@@ -524,6 +591,7 @@ impl Scheduler {
     }
 
     fn compute_backoff_secs(&self, provider: &str, server_retry_after: Option<i64>) -> i64 {
+        const MAX_RETRY_AFTER_SECS: i64 = 86_400; // 24h cap prevents chrono overflow & millennium cooldown DoS
         let failures = self
             .store
             .get_provider_state(provider)
@@ -538,9 +606,9 @@ impl Scheduler {
             rand::thread_rng().gen_range(0..=(exp / 2).max(1))
         };
         let computed = (exp + jitter).min(300);
-        // Never retry earlier than a server-specified Retry-After delay!
+        // Never retry earlier than a server-specified Retry-After delay (capped safely at 24h).
         match server_retry_after {
-            Some(srv) => srv.max(computed),
+            Some(srv) => srv.clamp(0, MAX_RETRY_AFTER_SECS).max(computed),
             None => computed,
         }
     }
@@ -548,13 +616,14 @@ impl Scheduler {
 
 /// Parse HTTP `Retry-After` as either integer delta-seconds or RFC 7231 HTTP-date.
 pub fn parse_retry_after(header: &str, now: DateTime<Utc>) -> Option<i64> {
+    const MAX_RETRY_AFTER_SECS: i64 = 86_400;
     let trimmed = header.trim();
     if let Ok(secs) = trimmed.parse::<i64>() {
-        return Some(secs.max(0));
+        return Some(secs.clamp(0, MAX_RETRY_AFTER_SECS));
     }
     if let Ok(sys_time) = httpdate::parse_http_date(trimmed) {
         let dt: DateTime<Utc> = sys_time.into();
-        return Some((dt - now).num_seconds().max(0));
+        return Some((dt - now).num_seconds().clamp(0, MAX_RETRY_AFTER_SECS));
     }
     None
 }
@@ -596,6 +665,21 @@ fn clone_result(res: &Result<ScheduledResult>) -> Result<ScheduledResult> {
                 provider: provider.clone(),
                 retry_after_secs: *retry_after_secs,
             },
+            IntelError::DiskBudgetExhausted {
+                used_bytes,
+                limit_bytes,
+                reason,
+            } => IntelError::DiskBudgetExhausted {
+                used_bytes: *used_bytes,
+                limit_bytes: *limit_bytes,
+                reason: reason.clone(),
+            },
+            IntelError::SsrfBlocked(s) => IntelError::SsrfBlocked(s.clone()),
+            IntelError::SizeLimitExceeded { actual, limit } => IntelError::SizeLimitExceeded {
+                actual: *actual,
+                limit: *limit,
+            },
+            IntelError::InvalidInput(s) => IntelError::InvalidInput(s.clone()),
             IntelError::Transport { url, message } => IntelError::Transport {
                 url: url.clone(),
                 message: message.clone(),

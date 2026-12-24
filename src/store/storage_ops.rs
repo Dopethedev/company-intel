@@ -575,17 +575,26 @@ pub fn audit_storage_dir(source_dir: &Path) -> Result<StorageAuditReport> {
             unresolved_rows: i64,
         }
         let mut run_cursor: Option<String> = None;
+        let has_v3_counters = schema_version >= 3;
         loop {
             let runs_batch: Vec<AuditRunHeader> = {
-                let mut stmt = match &run_cursor {
-                    None => conn.prepare(
+                let mut stmt = match (&run_cursor, has_v3_counters) {
+                    (None, true) => conn.prepare(
                         "SELECT run_id, status, total_rows, completed_rows, verified_rows,
                                 review_rows, conflict_rows, unresolved_rows
                          FROM runs ORDER BY run_id ASC LIMIT 128",
                     )?,
-                    Some(_) => conn.prepare(
+                    (Some(_), true) => conn.prepare(
                         "SELECT run_id, status, total_rows, completed_rows, verified_rows,
                                 review_rows, conflict_rows, unresolved_rows
+                         FROM runs WHERE run_id > ?1 ORDER BY run_id ASC LIMIT 128",
+                    )?,
+                    (None, false) => conn.prepare(
+                        "SELECT run_id, status, total_rows, completed_rows, 0, 0, 0, 0
+                         FROM runs ORDER BY run_id ASC LIMIT 128",
+                    )?,
+                    (Some(_), false) => conn.prepare(
+                        "SELECT run_id, status, total_rows, completed_rows, 0, 0, 0, 0
                          FROM runs WHERE run_id > ?1 ORDER BY run_id ASC LIMIT 128",
                     )?,
                 };
@@ -1436,6 +1445,8 @@ fn run_storage_copy(
 
         let (tx_rows, tx_raw, tx_blob) = match mode {
             CopyMode::CompactV7 => {
+                // Ensure older v1..v5 working copies are migrated cleanly through v6 before stamping v7.
+                crate::store::migrations::migrate(&conn)?;
                 let st = compact_inline_done_rows_bounded(&conn, None, || {
                     check_stage_budget(
                         stage_dir.path(),

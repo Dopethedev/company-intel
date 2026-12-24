@@ -260,8 +260,10 @@ impl Store {
                  ORDER BY row_index ASC
                  LIMIT ?3",
             )?;
+            let after_i64 = i64::try_from(after_row_index).unwrap_or(i64::MAX);
+            let limit_i64 = i64::try_from(limit).unwrap_or(i64::MAX);
             let raw_rows: Vec<RawLedgerRow> = stmt
-                .query_map(params![run_id, after_row_index as i64, limit as i64], |r| {
+                .query_map(params![run_id, after_i64, limit_i64], |r| {
                     let idx: i64 = r.get(0)?;
                     Ok(RawLedgerRow {
                         run_id: run_id.to_string(),
@@ -425,7 +427,7 @@ impl Store {
                      review_rows = MAX(0, review_rows + ?3),
                      conflict_rows = MAX(0, conflict_rows + ?4),
                      unresolved_rows = MAX(0, unresolved_rows + ?5),
-                     requests_used = ?6, updated_at = ?7 WHERE run_id = ?1",
+                     requests_used = MAX(requests_used, ?6), updated_at = ?7 WHERE run_id = ?1",
                     params![
                         run_id,
                         dv,
@@ -438,7 +440,7 @@ impl Store {
                 )?;
             } else {
                 tx.execute(
-                    "UPDATE runs SET requests_used = ?2, updated_at = ?3 WHERE run_id = ?1",
+                    "UPDATE runs SET requests_used = MAX(requests_used, ?2), updated_at = ?3 WHERE run_id = ?1",
                     params![run_id, requests_used as i64, now.to_rfc3339()],
                 )?;
             }
@@ -526,7 +528,7 @@ impl Store {
                      review_rows = review_rows + ?4,
                      conflict_rows = conflict_rows + ?5,
                      unresolved_rows = unresolved_rows + ?6,
-                     requests_used = ?7,
+                     requests_used = MAX(requests_used, ?7),
                      updated_at = ?8
                  WHERE run_id = ?1",
                 params![
@@ -548,8 +550,12 @@ impl Store {
     /// Reconcile materialized counters on `runs` against exact SQL aggregates.
     pub fn reconcile_run_counts(&self, run_id: &str) -> Result<RunCounts> {
         self.with_conn(|conn| {
-            let counts = query_run_counts_conn(conn, run_id)?;
-            conn.execute(
+            let tx = rusqlite::Transaction::new_unchecked(
+                conn,
+                rusqlite::TransactionBehavior::Immediate,
+            )?;
+            let counts = query_run_counts_conn(&tx, run_id)?;
+            tx.execute(
                 "UPDATE runs
                  SET total_rows = ?2, completed_rows = ?3, verified_rows = ?4,
                      review_rows = ?5, conflict_rows = ?6, unresolved_rows = ?7
@@ -564,6 +570,7 @@ impl Store {
                     counts.unresolved_rows as i64,
                 ],
             )?;
+            tx.commit()?;
             Ok(counts)
         })
     }
@@ -577,25 +584,27 @@ impl Store {
         now: DateTime<Utc>,
     ) -> Result<u64> {
         self.with_conn(|conn| {
+            let tx = rusqlite::Transaction::new_unchecked(conn, rusqlite::TransactionBehavior::Immediate)?;
             if bump_output_version {
-                conn.execute(
-                    "UPDATE runs SET status = ?2, requests_used = ?3,
+                tx.execute(
+                    "UPDATE runs SET status = ?2, requests_used = MAX(requests_used, ?3),
                      output_version = output_version + 1, updated_at = ?4
                      WHERE run_id = ?1",
                     params![run_id, status, requests_used as i64, now.to_rfc3339()],
                 )?;
             } else {
-                conn.execute(
-                    "UPDATE runs SET status = ?2, requests_used = ?3, updated_at = ?4
+                tx.execute(
+                    "UPDATE runs SET status = ?2, requests_used = MAX(requests_used, ?3), updated_at = ?4
                      WHERE run_id = ?1",
                     params![run_id, status, requests_used as i64, now.to_rfc3339()],
                 )?;
             }
-            let ver: i64 = conn.query_row(
+            let ver: i64 = tx.query_row(
                 "SELECT output_version FROM runs WHERE run_id = ?1",
                 params![run_id],
                 |r| r.get(0),
             )?;
+            tx.commit()?;
             Ok(ver as u64)
         })
     }
@@ -849,8 +858,10 @@ pub(crate) fn all_rows_page_conn(
          ORDER BY row_index ASC
          LIMIT ?3",
     )?;
+    let after_i64 = i64::try_from(after_row_index).unwrap_or(i64::MAX);
+    let limit_i64 = i64::try_from(limit).unwrap_or(i64::MAX);
     let raw_rows: Vec<RawLedgerRow> = stmt
-        .query_map(params![run_id, after_row_index as i64, limit as i64], |r| {
+        .query_map(params![run_id, after_i64, limit_i64], |r| {
             let idx: i64 = r.get(0)?;
             Ok(RawLedgerRow {
                 run_id: run_id.to_string(),

@@ -32,23 +32,65 @@ pub async fn fetch_board(
     board: &DiscoveredJobBoard,
 ) -> (JobBoardSummary, SourceReport) {
     let now = scheduler.clock.now();
+    let token = board.board_token.trim();
+    let token_lower = token.to_ascii_lowercase();
+    let token_valid = !token.is_empty()
+        && token.len() <= 128
+        && token != "."
+        && token != ".."
+        && !token_lower.contains("%2f")
+        && !token_lower.contains("%5c")
+        && !token_lower.contains("%2e")
+        && token
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'));
+    if !token_valid {
+        return (
+            JobBoardSummary {
+                provider: board.provider.clone(),
+                board_token: board.board_token.clone(),
+                outcome: JobBoardOutcome::Unavailable,
+                observed_count: None,
+                is_shared_board: false,
+                link_source: board.link_source,
+                link_sources: board.link_sources.clone(),
+                ownership_verified: false,
+                board_scope_note: Some("rejected invalid job board token".to_string()),
+                attribution: board.attribution,
+                attribution_reason: board.attribution_reason.clone(),
+                attribution_entity_name: board.attribution_entity_name.clone(),
+                anchor_text: board.anchor_text.clone(),
+                block_ref: board.block_ref.clone(),
+                discovered_on: Some(board.discovered_on.clone()),
+                context_excerpt: board.context_excerpt.clone(),
+                partial_reason: Some("rejected unsafe or malformed job board token".to_string()),
+                diagnostics: None,
+                observed_at: now,
+                freshness: Freshness::Unknown,
+                postings: Vec::new(),
+            },
+            SourceReport::ok(
+                format!("jobs-{}", board.provider.as_str()),
+                "invalid_token",
+                "rejected unsafe or malformed job board token",
+                None,
+                None,
+            ),
+        );
+    }
     let api_url = match board.provider {
-        JobBoardProvider::Greenhouse => format!(
-            "https://boards-api.greenhouse.io/v1/boards/{}/jobs",
-            board.board_token
-        ),
-        JobBoardProvider::LeverGlobal => format!(
-            "https://api.lever.co/v0/postings/{}?mode=json",
-            board.board_token
-        ),
-        JobBoardProvider::LeverEu => format!(
-            "https://api.eu.lever.co/v0/postings/{}?mode=json",
-            board.board_token
-        ),
-        JobBoardProvider::Ashby => format!(
-            "https://api.ashbyhq.com/posting-api/job-board/{}",
-            board.board_token
-        ),
+        JobBoardProvider::Greenhouse => {
+            format!("https://boards-api.greenhouse.io/v1/boards/{token}/jobs")
+        }
+        JobBoardProvider::LeverGlobal => {
+            format!("https://api.lever.co/v0/postings/{token}?mode=json")
+        }
+        JobBoardProvider::LeverEu => {
+            format!("https://api.eu.lever.co/v0/postings/{token}?mode=json")
+        }
+        JobBoardProvider::Ashby => {
+            format!("https://api.ashbyhq.com/posting-api/job-board/{token}")
+        }
     };
 
     let spec = FetchSpec {

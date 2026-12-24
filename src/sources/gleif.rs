@@ -436,52 +436,56 @@ pub fn parse_lei_record(
     let entity = attrs.get("entity").unwrap_or(&Value::Null);
     let reg = attrs.get("registration").unwrap_or(&Value::Null);
 
+    let non_blank = |s: &str| {
+        let t = s.trim();
+        (!t.is_empty()).then(|| t.to_string())
+    };
     let lei = Some(canonical_lei.clone());
     let legal_name = entity
         .pointer("/legalName/name")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let jurisdiction = entity
         .get("jurisdiction")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let legal_country = entity
         .pointer("/legalAddress/country")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let legal_city = entity
         .pointer("/legalAddress/city")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let hq_city = entity
         .pointer("/headquartersAddress/city")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let hq_country = entity
         .pointer("/headquartersAddress/country")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let registered_at = entity
         .pointer("/registeredAt/id")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let registered_as = entity
         .get("registeredAs")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let company_status = entity
         .get("status")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let lei_reg_status = reg
         .get("status")
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
+        .and_then(non_blank);
     let last_update = reg
         .get("lastUpdateDate")
         .and_then(|v| v.as_str())
-        .or(publish_date)
-        .map(|s| s.to_string());
+        .and_then(non_blank)
+        .or_else(|| publish_date.and_then(non_blank));
 
     let lei_ref = canonical_lei.clone();
     let candidate_id = make_candidate_id(SOURCE_ID, "LEI", &lei_ref);

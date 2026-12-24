@@ -1820,6 +1820,7 @@ fn parse_form_d_amount(
 /// - Conflicting duplicates, missing predecessors, cycles, conflicting chains, and cross-issuer
 ///   predecessor references are flagged explicitly without double-counting or arbitrary winners.
 pub fn parse_form_d_csv(bytes: &[u8]) -> Result<Vec<FormDOffering>> {
+    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
     let mut rdr = csv::ReaderBuilder::new()
         .has_headers(true)
         .flexible(true)
@@ -2478,6 +2479,7 @@ fn group_form_d_rows(raw_rows: Vec<RawFormD>) -> Vec<FormDOffering> {
         let root_key = if let Some(ref prev) = row.prev_accession {
             let mut cur = prev.clone();
             let mut visited: BTreeSet<String> = BTreeSet::new();
+            let mut chain_path: Vec<String> = vec![acc.clone()];
             visited.insert(acc.clone());
             loop {
                 if let Some(owners) = ciks_by_accession.get(&cur) {
@@ -2494,9 +2496,16 @@ fn group_form_d_rows(raw_rows: Vec<RawFormD>) -> Vec<FormDOffering> {
                     warnings.push(format!(
                         "cycle detected in PREVIOUSACCESSIONNUMBER chain at '{cur}'"
                     ));
-                    // Canonical minimum member ensures full order invariance across cycles.
-                    break visited.into_iter().next().unwrap();
+                    // Canonical minimum member of the actual cycle (excluding tail nodes).
+                    let cycle_min = chain_path
+                        .iter()
+                        .position(|p| p == &cur)
+                        .and_then(|pos| chain_path[pos..].iter().min())
+                        .cloned()
+                        .unwrap_or_else(|| cur.clone());
+                    break cycle_min;
                 }
+                chain_path.push(cur.clone());
                 if conflicting_dups.contains_key(&(cik.clone(), cur.clone())) {
                     status = "conflicting_chain".to_string();
                     warnings.push(format!(
@@ -2510,6 +2519,7 @@ fn group_form_d_rows(raw_rows: Vec<RawFormD>) -> Vec<FormDOffering> {
                         warnings.push(format!(
                             "initial Form D '{acc}' links to another initial Form D '{cur}'"
                         ));
+                        break acc.clone();
                     }
                     if let Some(ref next_prev) = parent_row.prev_accession {
                         cur = next_prev.clone();

@@ -102,7 +102,9 @@ pub fn query_saved_rows(
 ) -> Result<RowSearchPage> {
     let safe_limit = limit.clamp(1, MAX_PAGE_LIMIT);
     let safe_page = page.max(1);
-    let offset = (safe_page - 1) * safe_limit;
+    let offset = (safe_page - 1)
+        .saturating_mul(safe_limit)
+        .min(i64::MAX as usize);
 
     let q_lower = filter
         .q
@@ -475,6 +477,7 @@ pub async fn run_dashboard_with_options(
         );
     }
 
+    let conn_sem = Arc::new(tokio::sync::Semaphore::new(64));
     loop {
         tokio::select! {
             _ = tokio::signal::ctrl_c() => {
@@ -484,10 +487,21 @@ pub async fn run_dashboard_with_options(
                 break;
             }
             accepted = listener.accept() => {
-                let (stream, _) = accepted?;
+                let (stream, _) = match accepted {
+                    Ok(pair) => pair,
+                    Err(_) => {
+                        tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+                        continue;
+                    }
+                };
+                let Ok(permit) = conn_sem.clone().try_acquire_owned() else {
+                    drop(stream);
+                    continue;
+                };
                 let st = state.clone();
                 let sd = shutdown.clone();
                 tokio::spawn(async move {
+                    let _permit = permit;
                     let _ = handle_connection(stream, st, Some(sd)).await;
                 });
             }
@@ -548,7 +562,10 @@ impl HttpResponse {
             status,
             reason: status_reason(status),
             content_type: "application/json; charset=utf-8",
-            extra_headers: vec![("X-Content-Type-Options".into(), "nosniff".into())],
+            extra_headers: vec![
+                ("X-Content-Type-Options".into(), "nosniff".into()),
+                ("Referrer-Policy".into(), "no-referrer".into()),
+            ],
             body: serde_json::to_vec(val).unwrap_or_else(|_| b"{}".to_vec()),
         }
     }
@@ -557,6 +574,7 @@ impl HttpResponse {
         let mut extra = vec![
             ("Content-Security-Policy".into(), DASHBOARD_CSP.into()),
             ("X-Content-Type-Options".into(), "nosniff".into()),
+            ("Referrer-Policy".into(), "no-referrer".into()),
             ("Cache-Control".into(), "no-store".into()),
         ];
         if let Some(c) = cookie {
@@ -576,7 +594,10 @@ impl HttpResponse {
             status,
             reason: status_reason(status),
             content_type: "text/plain; charset=utf-8",
-            extra_headers: vec![("X-Content-Type-Options".into(), "nosniff".into())],
+            extra_headers: vec![
+                ("X-Content-Type-Options".into(), "nosniff".into()),
+                ("Referrer-Policy".into(), "no-referrer".into()),
+            ],
             body: msg.as_bytes().to_vec(),
         }
     }
@@ -597,6 +618,7 @@ impl HttpResponse {
             content_type,
             extra_headers: vec![
                 ("X-Content-Type-Options".into(), "nosniff".into()),
+                ("Referrer-Policy".into(), "no-referrer".into()),
                 ("Cache-Control".into(), "no-store".into()),
                 (
                     "Content-Disposition".into(),
@@ -616,7 +638,9 @@ fn status_reason(code: u16) -> &'static str {
         404 => "Not Found",
         405 => "Method Not Allowed",
         413 => "Payload Too Large",
+        408 => "Request Timeout",
         500 => "Internal Server Error",
+        501 => "Not Implemented",
         _ => "Error",
     }
 }
@@ -626,11 +650,20 @@ async fn handle_connection(
     state: Arc<DashboardState>,
     shutdown: Option<Arc<tokio::sync::Notify>>,
 ) -> std::io::Result<()> {
+    let io_timeout = std::time::Duration::from_secs(30);
     let mut buf = Vec::with_capacity(4096);
     let mut chunk = [0u8; 4096];
     let header_end;
     loop {
-        let n = stream.read(&mut chunk).await?;
+        let read_res = tokio::time::timeout(io_timeout, stream.read(&mut chunk)).await;
+        let n = match read_res {
+            Ok(Ok(n)) => n,
+            Ok(Err(e)) => return Err(e),
+            Err(_) => {
+                return send_response(&mut stream, HttpResponse::text(408, "header read timeout"))
+                    .await;
+            }
+        };
         if n == 0 {
             return Ok(());
         }
@@ -650,26 +683,82 @@ async fn handle_connection(
         return send_response(&mut stream, HttpResponse::text(400, "missing request line")).await;
     };
     let mut parts = req_line.split_whitespace();
-    let (Some(method), Some(target)) = (parts.next(), parts.next()) else {
+    let (Some(method), Some(target), Some(version)) = (parts.next(), parts.next(), parts.next())
+    else {
         return send_response(
             &mut stream,
             HttpResponse::text(400, "malformed request line"),
         )
         .await;
     };
+    if !matches!(version, "HTTP/1.0" | "HTTP/1.1") || parts.next().is_some() {
+        return send_response(
+            &mut stream,
+            HttpResponse::text(400, "unsupported HTTP version"),
+        )
+        .await;
+    }
 
-    let mut headers = HashMap::new();
-    let mut content_len = 0usize;
+    let mut headers: HashMap<String, String> = HashMap::new();
+    let mut content_len: Option<usize> = None;
+    let mut has_host = false;
     for line in lines {
         if let Some((k, v)) = line.split_once(':') {
             let kl = k.trim().to_ascii_lowercase();
             let vt = v.trim().to_string();
-            if kl == "content-length" {
-                content_len = vt.parse::<usize>().unwrap_or(usize::MAX);
+            if kl == "transfer-encoding" {
+                return send_response(
+                    &mut stream,
+                    HttpResponse::text(501, "Transfer-Encoding is not supported"),
+                )
+                .await;
             }
-            headers.insert(kl, vt);
+            if kl == "host" {
+                if has_host {
+                    return send_response(
+                        &mut stream,
+                        HttpResponse::text(400, "duplicate Host header"),
+                    )
+                    .await;
+                }
+                has_host = true;
+            }
+            if kl == "content-length" {
+                let Ok(parsed_len) = vt.parse::<usize>() else {
+                    return send_response(
+                        &mut stream,
+                        HttpResponse::text(400, "invalid Content-Length header"),
+                    )
+                    .await;
+                };
+                if let Some(prev) = content_len {
+                    if prev != parsed_len {
+                        return send_response(
+                            &mut stream,
+                            HttpResponse::text(400, "conflicting Content-Length headers"),
+                        )
+                        .await;
+                    }
+                }
+                content_len = Some(parsed_len);
+            }
+            if kl == "cookie" {
+                headers
+                    .entry(kl)
+                    .and_modify(|existing| {
+                        existing.push_str("; ");
+                        existing.push_str(&vt);
+                    })
+                    .or_insert(vt);
+            } else {
+                headers.insert(kl, vt);
+            }
         }
     }
+    if version == "HTTP/1.1" && !has_host {
+        return send_response(&mut stream, HttpResponse::text(400, "missing Host header")).await;
+    }
+    let content_len = content_len.unwrap_or(0);
     if content_len > MAX_BODY_BYTES {
         return send_response(
             &mut stream,
@@ -680,9 +769,21 @@ async fn handle_connection(
 
     let mut body = buf[header_end + 4..].to_vec();
     while body.len() < content_len {
-        let n = stream.read(&mut chunk).await?;
+        let read_res = tokio::time::timeout(io_timeout, stream.read(&mut chunk)).await;
+        let n = match read_res {
+            Ok(Ok(n)) => n,
+            Ok(Err(e)) => return Err(e),
+            Err(_) => {
+                return send_response(&mut stream, HttpResponse::text(408, "body read timeout"))
+                    .await;
+            }
+        };
         if n == 0 {
-            break;
+            return send_response(
+                &mut stream,
+                HttpResponse::text(400, "truncated request body"),
+            )
+            .await;
         }
         body.extend_from_slice(&chunk[..n]);
         if body.len() > MAX_BODY_BYTES {
@@ -696,7 +797,10 @@ async fn handle_connection(
     body.truncate(content_len);
 
     let resp = route_request(state, method, target, &headers, &body, shutdown).await;
-    send_response(&mut stream, resp).await
+    match tokio::time::timeout(io_timeout, send_response(&mut stream, resp)).await {
+        Ok(res) => res,
+        Err(_) => Ok(()),
+    }
 }
 
 async fn send_response(stream: &mut TcpStream, resp: HttpResponse) -> std::io::Result<()> {
@@ -763,7 +867,9 @@ fn percent_decode(s: &str) -> String {
 fn extract_cookie<'a>(headers: &'a HashMap<String, String>, name: &str) -> Option<&'a str> {
     let raw = headers.get("cookie")?;
     for part in raw.split(';') {
-        let (k, v) = part.trim().split_once('=')?;
+        let Some((k, v)) = part.trim().split_once('=') else {
+            continue;
+        };
         if k.trim() == name {
             return Some(v.trim());
         }
@@ -844,11 +950,11 @@ async fn route_request(
         return err_resp(403, "cross-origin POST blocked");
     }
 
-    let provided_tok = headers
+    let header_or_query_tok = headers
         .get("x-intel-token")
         .map(String::as_str)
-        .or_else(|| qs.get("token").map(String::as_str))
-        .or_else(|| extract_cookie(headers, "intel_session"));
+        .or_else(|| qs.get("token").map(String::as_str));
+    let provided_tok = header_or_query_tok.or_else(|| extract_cookie(headers, "intel_session"));
 
     let authed = provided_tok.is_some_and(|t| constant_eq(t, &state.token));
     if !authed {
@@ -860,6 +966,11 @@ async fn route_request(
         } else {
             err_resp(403, "unauthorized: missing or invalid session token")
         };
+    }
+    // Defend against RFC 6265 cross-port cookie sharing on 127.0.0.1:
+    // cookie-only POST requests without a verified loopback Origin header are rejected.
+    if method == "POST" && header_or_query_tok.is_none() && !headers.contains_key("origin") {
+        return err_resp(403, "POST requires X-Intel-Token header or loopback Origin");
     }
 
     if path == "/" && method == "GET" {
@@ -1132,20 +1243,19 @@ async fn route_request(
             },
         };
         let sched = Scheduler::new(cfg, state.store.clone(), state.clock.clone(), transport);
-        let is_synth = state.replay_path.is_some();
         return match run_enrich_new(
             &sched,
             tmp.path(),
             &mapping,
             &LookupOptions::default(),
             None,
-            is_synth,
+            true,
             false,
         )
         .await
         {
             Ok(res) => HttpResponse::json(200, &json!({ "ok": true, "run": res })),
-            Err(e) => err_resp(400, e.to_string()),
+            Err(e) => err_resp(500, e.to_string()),
         };
     }
 
@@ -1456,7 +1566,7 @@ async fn route_request(
             };
             {
                 let mut wtr = csv::Writer::from_writer(&mut tmp);
-                let _ = wtr.write_record([
+                if let Err(e) = wtr.write_record([
                     "run_id",
                     "row_id",
                     "candidate_set_fingerprint",
@@ -1464,8 +1574,10 @@ async fn route_request(
                     "action",
                     "note",
                     "active_decision_id",
-                ]);
-                let _ = wtr.write_record([
+                ]) {
+                    return err_resp(500, e.to_string());
+                }
+                if let Err(e) = wtr.write_record([
                     run_id,
                     &req.row_id,
                     &req.candidate_set_fingerprint,
@@ -1475,7 +1587,9 @@ async fn route_request(
                     &req.active_decision_id
                         .map(|id| id.to_string())
                         .unwrap_or_default(),
-                ]);
+                ]) {
+                    return err_resp(500, e.to_string());
+                }
                 if let Err(e) = wtr.flush() {
                     return err_resp(500, e.to_string());
                 }
@@ -1559,7 +1673,7 @@ async fn route_request(
                 &state.store,
                 run_id,
                 &csv_path,
-                false,
+                true,
                 false,
                 state.clock.now(),
             ) {
@@ -1668,6 +1782,14 @@ fn decode_base64_standard(input: &str) -> std::result::Result<Vec<u8>, String> {
     }
     if vals.len() % 4 != 0 {
         return Err("invalid base64 payload length".to_string());
+    }
+    let mut seen_pad = false;
+    for &v in &vals {
+        if v == 64 {
+            seen_pad = true;
+        } else if seen_pad {
+            return Err("invalid base64 padding".to_string());
+        }
     }
     let mut out = Vec::with_capacity((vals.len() / 4) * 3);
     for chunk in vals.chunks_exact(4) {
@@ -2133,6 +2255,11 @@ pre{background:#f3f5f8;padding:10px;border-radius:8px;overflow:auto;max-height:2
 let currentRun = null, currentPage = 1, lastTotal = 0, loadedFileName = "", runsById = {};
 const PAGE_SIZE = 25;
 const tok = new URLSearchParams(location.search).get("token") || "";
+if (tok && window.history && window.history.replaceState) {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("token");
+  window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+}
 const gid = id => document.getElementById(id);
 
 function api(path, opts={}){
@@ -2357,7 +2484,7 @@ async function loadRows(){
     const tdA = el("td");
     const rowBtns = el("div",{class:"act-btns"});
     rowBtns.append(el("a",{class:"btn-link primary",href:"/api/runs/"+currentRun+"/report?row_index="+it.row_index+"&kind=pdf",title:"Download 1-page compliance sign-off PDF"},"1-Page PDF"));
-    rowBtns.append(el("a",{class:"btn-link",href:"/api/runs/"+currentRun+"/report?row_index="+it.row_index,target:"_blank",rel:"noopener",title:"Open full evidence report in a new tab"},"Full Report"));
+    rowBtns.append(el("a",{class:"btn-link",href:"/api/runs/"+currentRun+"/report?row_index="+it.row_index,target:"_blank",rel:"noopener noreferrer",title:"Open full evidence report in a new tab"},"Full Report"));
     tdA.append(rowBtns);
     tr.append(tdA);
     tb.append(tr);

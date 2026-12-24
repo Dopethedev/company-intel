@@ -127,7 +127,6 @@ pub fn normalize_name_for_retrieval(input: &str) -> String {
         "incorporated",
         "corporation",
         "company",
-        "limited liability company",
         "limited",
         "inc",
         "corp",
@@ -161,13 +160,16 @@ pub fn normalize_name_for_retrieval(input: &str) -> String {
         if tokens.len() <= 1 {
             break;
         }
+        if tokens.len() >= 3 && tokens[tokens.len() - 3..] == ["limited", "liability", "company"] {
+            if tokens.len() > 3 {
+                tokens.truncate(tokens.len() - 3);
+                continue;
+            }
+            break;
+        }
         let tail = tokens[tokens.len() - 1];
         if suffixes.contains(&tail) {
             tokens.pop();
-        } else if tokens.len() >= 3
-            && tokens[tokens.len() - 3..] == ["limited", "liability", "company"]
-        {
-            tokens.truncate(tokens.len() - 3);
         } else {
             break;
         }

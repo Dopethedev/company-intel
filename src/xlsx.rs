@@ -110,12 +110,16 @@ struct XlsxCell {
 
 impl XlsxCell {
     fn text(s: impl Into<String>, style: u32) -> Self {
-        let s = s.into();
+        let mut s = s.into();
         let effective_style = if needs_formula_quote(&s) {
             match style {
                 ST_ZEBRA => ST_QUOTE_ZEBRA,
                 ST_DEFAULT => ST_QUOTE,
-                other => other,
+                other => {
+                    // Preserve quote protection on non-default styles without changing visual font/fill.
+                    s.insert(0, '\'');
+                    other
+                }
             }
         } else {
             style
@@ -135,23 +139,27 @@ impl XlsxCell {
 }
 
 fn needs_formula_quote(s: &str) -> bool {
-    let trimmed = s.trim_start_matches([' ', '\t', '\r', '\n']);
     if let Some(first) = s.chars().next() {
-        if matches!(first, '=' | '+' | '-' | '@' | '\t' | '\r') {
+        if matches!(first, '=' | '+' | '-' | '@' | '\t' | '\r' | '\n') {
             return true;
         }
     }
-    trimmed
-        .chars()
-        .next()
-        .is_some_and(|c| matches!(c, '=' | '+' | '-' | '@'))
+    // Check after stripping XML-illegal control chars, BOM, and Unicode whitespace.
+    let first_effective = s.chars().find(|&ch| {
+        let u = ch as u32;
+        let xml_valid =
+            ch == '\t' || ch == '\n' || ch == '\r' || (u >= 0x20 && u != 0xFFFE && u != 0xFFFF);
+        xml_valid && !ch.is_whitespace() && ch != '\u{FEFF}'
+    });
+    first_effective.is_some_and(|c| matches!(c, '=' | '+' | '-' | '@'))
 }
 
 fn xml_escape_cell(input: &str) -> String {
     let mut out = String::with_capacity(input.len() + 8);
-    let mut count = 0usize;
+    let mut utf16_units = 0usize;
     for ch in input.chars() {
-        if count >= MAX_EXCEL_CELL_CHARS {
+        let units = ch.len_utf16();
+        if utf16_units + units > MAX_EXCEL_CELL_CHARS {
             out.push_str("...");
             break;
         }
@@ -170,7 +178,7 @@ fn xml_escape_cell(input: &str) -> String {
             '\'' => out.push_str("&apos;"),
             c => out.push(c),
         }
-        count += 1;
+        utf16_units += units;
     }
     out
 }
@@ -1653,13 +1661,23 @@ pub fn parse_xlsx_bytes_to_csv(bytes: &[u8]) -> Result<ParsedXlsxSheet> {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes))
         .map_err(|e| IntelError::InvalidInput(format!("invalid .xlsx archive: {e}")))?;
 
-    // Validate archive entries against zip-slip before reading.
+    // Cap archive entry count and validate archive entries against zip-slip before reading.
+    if archive.len() > 2048 {
+        return Err(IntelError::InvalidInput(format!(
+            ".xlsx archive contains too many entries ({})",
+            archive.len()
+        )));
+    }
     for i in 0..archive.len() {
         let entry = archive
-            .by_index(i)
+            .by_index_raw(i)
             .map_err(|e| IntelError::InvalidInput(format!("corrupt .xlsx entry: {e}")))?;
         let name = entry.name();
-        if name.starts_with('/') || name.contains("..") || name.contains('\\') {
+        if name.starts_with('/')
+            || name.contains("..")
+            || name.contains('\\')
+            || name.contains('\0')
+        {
             return Err(IntelError::InvalidInput(format!(
                 "unsafe path '{name}' inside .xlsx archive"
             )));
@@ -1817,6 +1835,7 @@ fn normalize_xlsx_target(raw: &str) -> String {
 fn parse_shared_strings_xml(xml: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut in_si = false;
+    let mut in_rph = false;
     let mut in_t = false;
     let mut cur_si = String::new();
     for tok in iter_xml_tokens(xml) {
@@ -1825,12 +1844,15 @@ fn parse_shared_strings_xml(xml: &str) -> Vec<String> {
                 let name = tag.local_name();
                 if name == "si" {
                     in_si = true;
+                    in_rph = false;
                     cur_si.clear();
                     if tag.self_closing {
                         out.push(String::new());
                         in_si = false;
                     }
-                } else if in_si && name == "t" && !tag.self_closing {
+                } else if in_si && name == "rPh" && !tag.self_closing {
+                    in_rph = true;
+                } else if in_si && !in_rph && name == "t" && !tag.self_closing {
                     in_t = true;
                 }
             }
@@ -1838,15 +1860,18 @@ fn parse_shared_strings_xml(xml: &str) -> Vec<String> {
                 let ln = local_xml_name(name);
                 if ln == "t" {
                     in_t = false;
+                } else if ln == "rPh" {
+                    in_rph = false;
                 } else if ln == "si" && in_si {
                     out.push(unescape_excel_text(&cur_si));
                     cur_si.clear();
                     in_si = false;
+                    in_rph = false;
                     in_t = false;
                 }
             }
             XmlTok::Text(txt) => {
-                if in_si && in_t {
+                if in_si && !in_rph && in_t {
                     cur_si.push_str(txt);
                 }
             }
@@ -1856,6 +1881,8 @@ fn parse_shared_strings_xml(xml: &str) -> Vec<String> {
 }
 
 fn parse_worksheet_rows_xml(xml: &str, shared_strings: &[String]) -> Result<Vec<Vec<String>>> {
+    const MAX_XLSX_DECODED_BYTES: usize = 64 * 1024 * 1024;
+    let mut decoded_bytes = 0usize;
     let mut rows: Vec<Vec<String>> = Vec::new();
     let mut in_row = false;
     let mut cur_row: Vec<String> = Vec::new();
@@ -1866,6 +1893,7 @@ fn parse_worksheet_rows_xml(xml: &str, shared_strings: &[String]) -> Result<Vec<
     let mut cell_type = String::new();
     let mut in_v = false;
     let mut in_is = false;
+    let mut in_rph = false;
     let mut in_t = false;
     let mut cell_v = String::new();
     let mut cell_is_text = String::new();
@@ -1914,8 +1942,12 @@ fn parse_worksheet_rows_xml(xml: &str, shared_strings: &[String]) -> Result<Vec<
                     }
                     "is" if in_cell && !tag.self_closing => {
                         in_is = true;
+                        in_rph = false;
                     }
-                    "t" if in_cell && in_is && !tag.self_closing => {
+                    "rPh" if in_cell && in_is && !tag.self_closing => {
+                        in_rph = true;
+                    }
+                    "t" if in_cell && in_is && !in_rph && !tag.self_closing => {
                         in_t = true;
                     }
                     _ => {}
@@ -1926,17 +1958,27 @@ fn parse_worksheet_rows_xml(xml: &str, shared_strings: &[String]) -> Result<Vec<
                 match ln {
                     "v" => in_v = false,
                     "t" => in_t = false,
+                    "rPh" => in_rph = false,
                     "is" => {
                         in_is = false;
+                        in_rph = false;
                         in_t = false;
                     }
                     "c" if in_cell => {
                         let value = match cell_type.as_str() {
                             "s" => {
                                 let idx = cell_v.trim().parse::<usize>().ok();
-                                idx.and_then(|i| shared_strings.get(i))
-                                    .cloned()
-                                    .unwrap_or_default()
+                                let s = idx
+                                    .and_then(|i| shared_strings.get(i))
+                                    .map(String::as_str)
+                                    .unwrap_or("");
+                                if decoded_bytes.saturating_add(s.len()) > MAX_XLSX_DECODED_BYTES {
+                                    return Err(IntelError::InvalidInput(
+                                        "expanded .xlsx cell text exceeds 64 MiB safety limit"
+                                            .to_string(),
+                                    ));
+                                }
+                                s.to_string()
                             }
                             "inlineStr" => unescape_excel_text(&cell_is_text),
                             "b" => match cell_v.trim() {
@@ -1948,6 +1990,12 @@ fn parse_worksheet_rows_xml(xml: &str, shared_strings: &[String]) -> Result<Vec<
                             "e" => String::new(),
                             _ => unescape_excel_text(&cell_v),
                         };
+                        decoded_bytes = decoded_bytes.saturating_add(value.len());
+                        if decoded_bytes > MAX_XLSX_DECODED_BYTES {
+                            return Err(IntelError::InvalidInput(
+                                "expanded .xlsx cell text exceeds 64 MiB safety limit".to_string(),
+                            ));
+                        }
                         if cur_row.len() <= cell_col {
                             cur_row.resize(cell_col + 1, String::new());
                         }
@@ -1955,11 +2003,17 @@ fn parse_worksheet_rows_xml(xml: &str, shared_strings: &[String]) -> Result<Vec<
                         in_cell = false;
                         in_v = false;
                         in_is = false;
+                        in_rph = false;
                         in_t = false;
                     }
                     "row" if in_row => {
                         rows.push(std::mem::take(&mut cur_row));
                         in_row = false;
+                        in_cell = false;
+                        in_v = false;
+                        in_is = false;
+                        in_rph = false;
+                        in_t = false;
                     }
                     _ => {}
                 }
@@ -1968,7 +2022,7 @@ fn parse_worksheet_rows_xml(xml: &str, shared_strings: &[String]) -> Result<Vec<
                 if in_cell {
                     if in_v {
                         cell_v.push_str(txt);
-                    } else if in_is && in_t {
+                    } else if in_is && !in_rph && in_t {
                         cell_is_text.push_str(txt);
                     }
                 }
@@ -2184,7 +2238,7 @@ fn xml_unescape(s: &str) -> String {
     while let Some(amp) = rest.find('&') {
         out.push_str(&rest[..amp]);
         let after = &rest[amp + 1..];
-        if let Some(semi) = after.find(';') {
+        if let Some(semi) = after.as_bytes().iter().take(16).position(|&b| b == b';') {
             let ent = &after[..semi];
             let decoded: Option<char> = match ent {
                 "amp" => Some('&'),

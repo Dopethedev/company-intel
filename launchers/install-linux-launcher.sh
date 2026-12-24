@@ -6,24 +6,34 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LAUNCHER="$SCRIPT_DIR/Start-Company-Intel.sh"
 
-if [ ! -x "$LAUNCHER" ]; then
-  chmod +x "$LAUNCHER"
-fi
-
 # Resolve absolute binary path if available so the desktop entry works from any directory.
 if [ -x "$SCRIPT_DIR/intel" ]; then
   EXEC_BIN="$SCRIPT_DIR/intel"
 elif [ -x "$SCRIPT_DIR/../target/release/intel" ]; then
   EXEC_BIN="$(cd "$SCRIPT_DIR/../target/release" && pwd)/intel"
 else
+  if [ -f "$LAUNCHER" ] && [ ! -x "$LAUNCHER" ]; then
+    chmod +x "$LAUNCHER"
+  fi
   EXEC_BIN="$LAUNCHER"
 fi
 
-# Escape spaces for freedesktop Exec= field using double quotes.
+# Escape per freedesktop Desktop Entry Exec= rules (backslash-escape \, ", `, $ inside quotes,
+# and double % for field-code expansion).
+escape_desktop_arg() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//\`/\\\`}"
+  s="${s//\$/\\\$}"
+  s="${s//%/%%}"
+  printf '"%s"' "$s"
+}
+
 if [ "$EXEC_BIN" = "$LAUNCHER" ]; then
-  EXEC_LINE="\"$LAUNCHER\""
+  EXEC_LINE="$(escape_desktop_arg "$LAUNCHER")"
 else
-  EXEC_LINE="\"$EXEC_BIN\" ui --open"
+  EXEC_LINE="$(escape_desktop_arg "$EXEC_BIN") ui --open"
 fi
 
 APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"

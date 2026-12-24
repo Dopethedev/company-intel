@@ -98,7 +98,15 @@ pub fn parse_sirene_legal_units_reader<R: Read>(
     let headers: Vec<String> = rdr
         .headers()?
         .iter()
-        .map(|h| h.trim().to_string())
+        .enumerate()
+        .map(|(i, h)| {
+            let s = if i == 0 {
+                h.strip_prefix('\u{FEFF}').unwrap_or(h)
+            } else {
+                h
+            };
+            s.trim().to_string()
+        })
         .collect();
     let idx = |name: &str| headers.iter().position(|h| h.eq_ignore_ascii_case(name));
 

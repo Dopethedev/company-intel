@@ -105,7 +105,10 @@ impl AppConfig {
     }
 
     pub fn validate(&self) -> Result<()> {
-        if self.sec_max_rps <= 0.0 || self.sec_max_rps > SEC_MAX_RPS_HARD_CAP {
+        if !self.sec_max_rps.is_finite()
+            || self.sec_max_rps <= 0.0
+            || self.sec_max_rps > SEC_MAX_RPS_HARD_CAP
+        {
             return Err(IntelError::Config(format!(
                 "sec_max_rps must be in (0, {SEC_MAX_RPS_HARD_CAP}] to stay safely below SEC's 10 req/s user-wide limit"
             )));
@@ -122,7 +125,9 @@ impl AppConfig {
 /// Resolve the default data directory (overridable via `--data-dir` or `INTEL_DATA_DIR`).
 pub fn resolve_data_dir(override_dir: Option<&Path>) -> PathBuf {
     if let Some(p) = override_dir {
-        return p.to_path_buf();
+        if !p.as_os_str().is_empty() {
+            return p.to_path_buf();
+        }
     }
     if let Ok(env_dir) = std::env::var("INTEL_DATA_DIR") {
         let trimmed = env_dir.trim();
@@ -138,7 +143,7 @@ pub fn resolve_data_dir(override_dir: Option<&Path>) -> PathBuf {
 /// Validate a user-supplied SEC User-Agent contains an app name and a plausible real email contact.
 pub fn is_valid_sec_user_agent(ua: &str) -> bool {
     let trimmed = ua.trim();
-    if trimmed.len() < 8 {
+    if trimmed.len() < 8 || !trimmed.is_ascii() || trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) {
         return false;
     }
     // Reject obvious placeholder domains/addresses.
@@ -199,7 +204,13 @@ pub fn parse_byte_size(input: &str) -> Result<u64> {
             )));
         }
     };
-    Ok((value * mult).round() as u64)
+    let rounded = (value * mult).round();
+    if !rounded.is_finite() || rounded < 0.0 || rounded > u64::MAX as f64 {
+        return Err(IntelError::InvalidInput(format!(
+            "byte size overflows u64: '{input}'"
+        )));
+    }
+    Ok(rounded as u64)
 }
 
 #[cfg(test)]

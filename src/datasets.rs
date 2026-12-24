@@ -917,10 +917,15 @@ pub fn import_local_dataset_ns(
             })
         }
         "sec-tickers" => {
-            let raw = std::fs::read(from_path)?;
-            if raw.len() as u64 > max_disk_bytes {
+            use std::io::Read as _;
+            let existing_used = store.disk_usage_bytes().total_bytes;
+            let allowed = max_disk_bytes.saturating_sub(existing_used);
+            let f = std::fs::File::open(from_path)?;
+            let mut raw = Vec::new();
+            f.take(allowed.saturating_add(1)).read_to_end(&mut raw)?;
+            if raw.len() as u64 > allowed {
                 return Err(IntelError::DiskBudgetExhausted {
-                    used_bytes: raw.len() as u64,
+                    used_bytes: existing_used.saturating_add(raw.len() as u64),
                     limit_bytes: max_disk_bytes,
                     reason: "SEC tickers JSON exceeds --max-disk budget".to_string(),
                 });

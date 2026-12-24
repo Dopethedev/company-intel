@@ -170,6 +170,23 @@ pub async fn inspect_domain(
             return (None, SourceReport::from_error(SOURCE_ID, &e));
         }
     };
+    if !(200..300).contains(&home_res.status_code) {
+        let status = if home_res.status_code == 404 || home_res.status_code == 410 {
+            "not_found"
+        } else {
+            "unavailable"
+        };
+        return (
+            None,
+            SourceReport::ok(
+                SOURCE_ID,
+                status,
+                format!("homepage returned HTTP {}", home_res.status_code),
+                Some(home_res.freshness),
+                Some(home_res.retrieval_mode),
+            ),
+        );
+    }
 
     let mut obs = WebsiteObservation {
         requested_domain: raw_domain.to_string(),
@@ -1262,7 +1279,10 @@ fn clean_entity_name(raw: &str) -> String {
         "our partner",
         "partner",
     ] {
-        if s.len() > prefix.len() && s[..prefix.len()].eq_ignore_ascii_case(prefix) {
+        if s.len() > prefix.len()
+            && s.is_char_boundary(prefix.len())
+            && s[..prefix.len()].eq_ignore_ascii_case(prefix)
+        {
             s = s[prefix.len()..].trim().to_string();
         }
     }
@@ -1368,14 +1388,22 @@ pub fn merge_discovered_board(boards: &mut Vec<DiscoveredJobBoard>, incoming: Di
                     || (existing.attribution == SiteEntityRelation::LegalImprint
                         && incoming.attribution == SiteEntityRelation::Operator))
             {
+                let incoming_name = incoming.attribution_entity_name;
                 existing.attribution = incoming.attribution;
                 existing.attribution_reason = incoming.attribution_reason;
-                existing.attribution_entity_name = incoming.attribution_entity_name;
+                if incoming_name.is_some() || incoming_restrictive {
+                    existing.attribution_entity_name = incoming_name;
+                }
                 existing.anchor_text = incoming.anchor_text;
                 existing.section_heading = incoming.section_heading;
                 existing.block_ref = incoming.block_ref;
                 existing.context_excerpt = incoming.context_excerpt;
                 existing.requested_page_url = incoming.requested_page_url;
+            } else if !existing_restrictive
+                && existing.attribution_entity_name.is_none()
+                && incoming.attribution_entity_name.is_some()
+            {
+                existing.attribution_entity_name = incoming.attribution_entity_name;
             }
         }
     } else {
@@ -1424,6 +1452,9 @@ fn extract_json_ld_names(val: &Value, out: &mut Vec<String>) {
 /// Parse an explicit Greenhouse, Lever (global/EU), or Ashby board URL. Never guesses tokens.
 pub fn parse_ats_url(raw_url: &str, discovered_on: &str) -> Option<DiscoveredJobBoard> {
     let url = Url::parse(raw_url).ok()?;
+    if !matches!(url.scheme(), "http" | "https") {
+        return None;
+    }
     let host = url.host_str()?.to_ascii_lowercase();
     let segs: Vec<&str> = url
         .path_segments()
@@ -1433,16 +1464,29 @@ pub fn parse_ats_url(raw_url: &str, discovered_on: &str) -> Option<DiscoveredJob
         return None;
     }
 
+    let is_safe_token = |t: &str| {
+        let lower = t.to_ascii_lowercase();
+        !t.is_empty()
+            && t.len() <= 128
+            && t != "."
+            && t != ".."
+            && !lower.contains("%2f")
+            && !lower.contains("%5c")
+            && !lower.contains("%2e")
+            && t.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+    };
+
     let link_source = if discovered_on == "input" {
         JobBoardLinkSource::UserSupplied
     } else {
         JobBoardLinkSource::FirstPartySite
     };
 
-    if host == "boards.greenhouse.io" || host == "job-boards.greenhouse.io" {
-        return Some(DiscoveredJobBoard {
-            provider: JobBoardProvider::Greenhouse,
-            board_token: segs[0].to_string(),
+    let build = |provider: JobBoardProvider, token: String| {
+        Some(DiscoveredJobBoard {
+            provider,
+            board_token: token,
             source_url: raw_url.to_string(),
             discovered_on: discovered_on.to_string(),
             link_source,
@@ -1455,61 +1499,35 @@ pub fn parse_ats_url(raw_url: &str, discovered_on: &str) -> Option<DiscoveredJob
             block_ref: None,
             context_excerpt: None,
             requested_page_url: None,
-        });
+        })
+    };
+
+    if host == "boards.greenhouse.io" || host == "job-boards.greenhouse.io" {
+        let token = if segs[0].eq_ignore_ascii_case("embed") {
+            url.query_pairs()
+                .find(|(k, _)| k == "for")
+                .map(|(_, v)| v.into_owned())?
+        } else {
+            segs[0].to_string()
+        };
+        return is_safe_token(&token)
+            .then_some(())
+            .and_then(|_| build(JobBoardProvider::Greenhouse, token));
     }
     if host == "jobs.lever.co" {
-        return Some(DiscoveredJobBoard {
-            provider: JobBoardProvider::LeverGlobal,
-            board_token: segs[0].to_string(),
-            source_url: raw_url.to_string(),
-            discovered_on: discovered_on.to_string(),
-            link_source,
-            link_sources: vec![link_source],
-            attribution: SiteEntityRelation::Unknown,
-            attribution_reason: None,
-            attribution_entity_name: None,
-            anchor_text: None,
-            section_heading: None,
-            block_ref: None,
-            context_excerpt: None,
-            requested_page_url: None,
-        });
+        return is_safe_token(segs[0])
+            .then_some(())
+            .and_then(|_| build(JobBoardProvider::LeverGlobal, segs[0].to_string()));
     }
     if host == "jobs.eu.lever.co" {
-        return Some(DiscoveredJobBoard {
-            provider: JobBoardProvider::LeverEu,
-            board_token: segs[0].to_string(),
-            source_url: raw_url.to_string(),
-            discovered_on: discovered_on.to_string(),
-            link_source,
-            link_sources: vec![link_source],
-            attribution: SiteEntityRelation::Unknown,
-            attribution_reason: None,
-            attribution_entity_name: None,
-            anchor_text: None,
-            section_heading: None,
-            block_ref: None,
-            context_excerpt: None,
-            requested_page_url: None,
-        });
+        return is_safe_token(segs[0])
+            .then_some(())
+            .and_then(|_| build(JobBoardProvider::LeverEu, segs[0].to_string()));
     }
     if host == "jobs.ashbyhq.com" {
-        return Some(DiscoveredJobBoard {
-            provider: JobBoardProvider::Ashby,
-            board_token: segs[0].to_string(),
-            source_url: raw_url.to_string(),
-            discovered_on: discovered_on.to_string(),
-            link_source,
-            link_sources: vec![link_source],
-            attribution: SiteEntityRelation::Unknown,
-            attribution_reason: None,
-            attribution_entity_name: None,
-            anchor_text: None,
-            section_heading: None,
-            block_ref: None,
-            context_excerpt: None,
-            requested_page_url: None,
-        });
+        return is_safe_token(segs[0])
+            .then_some(())
+            .and_then(|_| build(JobBoardProvider::Ashby, segs[0].to_string()));
     }
     None
 }

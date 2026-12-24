@@ -548,9 +548,17 @@ pub fn resolve_with_ticker(
                 )
             }));
 
-    // Strip spurious sibling-only input-vs-candidate mismatch entries when an exact winner exists.
+    // Strip spurious sibling-only input-vs-candidate mismatch entries when an exact winner exists,
+    // while preserving explicit ticker-vs-CIK conflicts.
     if !all_pair_conflict && !no_exact_winner {
-        rec.conflicts.clear();
+        if matches!(
+            ticker_ctx,
+            Some(TickerCrosswalkContext::ConflictWithCik { .. })
+        ) {
+            rec.conflicts.retain(|c| c.field == "ticker");
+        } else {
+            rec.conflicts.clear();
+        }
     }
 
     if rec.candidates.is_empty() {
@@ -1743,12 +1751,13 @@ fn source_priority(source_name: &str, field_name: &str) -> u8 {
 
 fn iso_date_prefix(opt: &Option<String>) -> Option<&str> {
     let s = opt.as_deref()?;
-    if s.len() >= 10
-        && s.as_bytes()[4] == b'-'
-        && s.as_bytes()[7] == b'-'
-        && s[..4].bytes().all(|b| b.is_ascii_digit())
-        && s[5..7].bytes().all(|b| b.is_ascii_digit())
-        && s[8..10].bytes().all(|b| b.is_ascii_digit())
+    let b = s.as_bytes();
+    if b.len() >= 10
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && b[..4].iter().all(u8::is_ascii_digit)
+        && b[5..7].iter().all(u8::is_ascii_digit)
+        && b[8..10].iter().all(u8::is_ascii_digit)
     {
         Some(&s[..10])
     } else {

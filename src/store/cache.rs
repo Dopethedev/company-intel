@@ -194,8 +194,8 @@ impl Store {
                     status_code = excluded.status_code,
                     is_negative_miss = excluded.is_negative_miss,
                     content_type = excluded.content_type,
-                    etag = COALESCE(excluded.etag, http_cache.etag),
-                    last_modified = COALESCE(excluded.last_modified, http_cache.last_modified),
+                    etag = excluded.etag,
+                    last_modified = excluded.last_modified,
                     body = excluded.body,
                     body_sha256 = excluded.body_sha256,
                     fetched_at = excluded.fetched_at,
@@ -265,6 +265,7 @@ impl Store {
             }
             if freed >= bytes_to_free {
                 tx.commit()?;
+                let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE); VACUUM;");
                 return Ok(freed);
             }
             // Then evict oldest LRU entries until target met.
@@ -283,6 +284,9 @@ impl Store {
                 freed = freed.saturating_add(sz);
             }
             tx.commit()?;
+            if freed > 0 {
+                let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE); VACUUM;");
+            }
             Ok(freed)
         })
     }

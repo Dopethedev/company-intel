@@ -590,7 +590,8 @@ where
     F: FnMut() -> Result<()>,
 {
     conn.execute_batch(
-        "CREATE TABLE run_rows_compacted_v7_new (
+        "DROP TABLE IF EXISTS run_rows_compacted_v7_new;
+        CREATE TABLE run_rows_compacted_v7_new (
             run_id TEXT NOT NULL,
             row_index INTEGER NOT NULL,
             raw_sha256 TEXT NOT NULL,

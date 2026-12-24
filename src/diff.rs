@@ -817,7 +817,9 @@ pub fn same_input_proven(
     if !oh.eq_ignore_ascii_case(nh) {
         return false;
     }
-    if old_m.mapping_known && new_m.mapping_known && old_m.mapping_col != new_m.mapping_col {
+    if old_m.mapping_known != new_m.mapping_known
+        || (old_m.mapping_known && old_m.mapping_col != new_m.mapping_col)
+    {
         return false;
     }
     old_idx.is_some() && old_idx == new_idx && old_id == new_id
@@ -1072,8 +1074,11 @@ fn compare_aligned_pair(
         (old_r.retrieval_state, new_r.retrieval_state),
         (
             RetrievalState::Complete,
-            RetrievalState::Partial | RetrievalState::Unavailable
-        ) | (RetrievalState::Partial, RetrievalState::Unavailable)
+            RetrievalState::Partial | RetrievalState::Unavailable | RetrievalState::Deferred
+        ) | (
+            RetrievalState::Partial,
+            RetrievalState::Unavailable | RetrievalState::Deferred
+        )
     );
     let retrieval_recovered = matches!(
         (old_r.retrieval_state, new_r.retrieval_state),
@@ -1899,6 +1904,13 @@ pub fn diff_bundles(
         remaining_for_db.saturating_sub(db_used_1),
     )?;
     let db_used_2 = std::fs::metadata(&db_path).map(|m| m.len()).unwrap_or(0);
+    if db_used_2 > remaining_for_db {
+        return Err(IntelError::DiskBudgetExhausted {
+            used_bytes: used_budget.saturating_add(db_used_2),
+            limit_bytes: total_limit,
+            reason: "ephemeral diff index exceeds configured --max-disk budget".to_string(),
+        });
+    }
     used_budget = used_budget.saturating_add(db_used_2);
     if let Some(ref mut s) = sink_opt {
         s.max_bytes = total_limit.saturating_sub(used_budget);
@@ -2047,8 +2059,14 @@ fn manifest_to_diff_meta(
         dataset_namespace: rep.dataset_namespace.clone(),
         resolver_version: resolver_ver,
         dataset_pins_json: pins_json,
-        replay_configured: rep.replay_configured.or(rep.replay_data_present),
-        sample_configured: rep.sample_dataset_configured.or(rep.sample_data_present),
+        replay_configured: match (rep.replay_configured, rep.replay_data_present) {
+            (Some(true), _) | (_, Some(true)) => Some(true),
+            (a, b) => a.or(b),
+        },
+        sample_configured: match (rep.sample_dataset_configured, rep.sample_data_present) {
+            (Some(true), _) | (_, Some(true)) => Some(true),
+            (a, b) => a.or(b),
+        },
         mapping_col,
         mapping_known,
         has_legacy_alignment: !mapping_known,

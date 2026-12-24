@@ -30,12 +30,16 @@ impl MockClock {
 
     pub fn advance(&self, delta: Duration) {
         if let Ok(mut guard) = self.current.lock() {
-            *guard += delta;
+            if let Some(next) = guard.checked_add_signed(delta) {
+                *guard = next;
+            }
         }
     }
 
     pub fn advance_secs(&self, secs: i64) {
-        self.advance(Duration::seconds(secs));
+        if let Some(d) = Duration::try_seconds(secs) {
+            self.advance(d);
+        }
     }
 
     pub fn set(&self, time: DateTime<Utc>) {

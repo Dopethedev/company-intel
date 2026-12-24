@@ -137,7 +137,11 @@ impl Store {
                 "UPDATE provider_state
                  SET consecutive_successes = consecutive_successes + 1,
                      consecutive_failures = 0,
-                     cooldown_until = NULL,
+                     cooldown_until = CASE
+                         WHEN cooldown_until IS NOT NULL AND cooldown_until > ?2
+                         THEN cooldown_until
+                         ELSE NULL
+                     END,
                      last_success_at = ?2,
                      conditional_304 = conditional_304 + ?3,
                      current_rps = CASE
@@ -172,7 +176,8 @@ impl Store {
         detail: &str,
     ) -> Result<DateTime<Utc>> {
         let cooldown_until = if cooldown_secs > 0 {
-            Some(now + Duration::seconds(cooldown_secs))
+            let clamped = cooldown_secs.min(86_400);
+            now.checked_add_signed(Duration::seconds(clamped))
         } else {
             None
         };

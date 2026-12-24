@@ -293,12 +293,9 @@ pub fn audit_run_tickers(store: &Store, run_id: &str) -> Result<TickerAuditRepor
                     continue;
                 }
 
-                // Distinguish explicit CIK / LEI / registry+number / domain discovery routes from ticker-only lookups.
-                let has_explicit_id = row.input.cik.is_some()
-                    || row.input.lei.is_some()
-                    || (row.input.registry.is_some() && row.input.number.is_some())
-                    || row.input.domain.is_some();
-                if has_explicit_id {
+                // Only rows with an explicit supplied CIK bypass the sec-tickers crosswalk.
+                // Rows supplying ticker alongside domain/LEI/registry+number still run the crosswalk in pipeline.rs.
+                if row.input.cik.is_some() {
                     skipped_other_route_rows += 1;
                     continue;
                 }

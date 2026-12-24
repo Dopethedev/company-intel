@@ -602,20 +602,34 @@ pub async fn run_lookup(
                                 }
                                 reg if crate::normalize::is_uk_register_code(reg)
                                     && opts.source_enabled(companies_house::SOURCE_ID)
-                                    && ch_allowed_by_pin =>
+                                    && ch_allowed_by_pin
+                                    && ch_pin_sha_ok =>
                                 {
-                                    followed_count += 1;
-                                    let (c, r) = companies_house::lookup_by_number_ns_pinned(
-                                        &scheduler.store,
+                                    let norm_uk = crate::normalize::normalize_uk_company_number(
                                         &id_hit.number,
-                                        ds_ns,
-                                        pinned_ch,
-                                        now,
                                     );
-                                    if let Some(cand) = c {
-                                        candidates.push(cand);
+                                    if !candidates.iter().any(|c| {
+                                        c.registry
+                                            .as_deref()
+                                            .is_some_and(crate::normalize::is_uk_register_code)
+                                            && c.registry_number.as_deref().is_some_and(|rn| {
+                                                crate::normalize::normalize_uk_company_number(rn)
+                                                    == norm_uk
+                                            })
+                                    }) {
+                                        followed_count += 1;
+                                        let (c, r) = companies_house::lookup_by_number_ns_pinned(
+                                            &scheduler.store,
+                                            &id_hit.number,
+                                            ds_ns,
+                                            pinned_ch,
+                                            now,
+                                        );
+                                        if let Some(cand) = c {
+                                            candidates.push(cand);
+                                        }
+                                        reports.push(r);
                                     }
-                                    reports.push(r);
                                 }
                                 _ => {}
                             }
@@ -646,7 +660,7 @@ pub async fn run_lookup(
             let should_search_uk = opts.source_enabled(companies_house::SOURCE_ID)
                 && ((!has_exact_id && matches!(country_hint.as_deref(), None | Some("GB")))
                     || (has_gb_number && input.name.is_some()));
-            let has_ch_available = if ch_allowed_by_pin {
+            let has_ch_available = if ch_allowed_by_pin && ch_pin_sha_ok {
                 match pinned_ch {
                     Some(v) => scheduler
                         .store

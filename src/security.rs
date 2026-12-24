@@ -60,7 +60,39 @@ pub fn validate_ip(ip: IpAddr) -> Result<()> {
             if let Some(mapped) = v6.to_ipv4_mapped() {
                 return validate_ipv4(mapped);
             }
-            let seg0 = v6.segments()[0];
+            let seg = v6.segments();
+            if seg[0] == 0
+                && seg[1] == 0
+                && seg[2] == 0
+                && seg[3] == 0
+                && seg[4] == 0
+                && seg[5] == 0
+                && !(seg[6] == 0 && (seg[7] == 0 || seg[7] == 1))
+            {
+                let compat = Ipv4Addr::from(((seg[6] as u32) << 16) | (seg[7] as u32));
+                return validate_ipv4(compat);
+            }
+            let seg0 = seg[0];
+            // Block embedded-IPv4, transition, site-local, discard, benchmarking, and documentation ranges.
+            let is_nat64_well_known = seg0 == 0x0064
+                && seg[1] == 0xff9b
+                && seg[2] == 0
+                && seg[3] == 0
+                && seg[4] == 0
+                && seg[5] == 0;
+            let is_nat64_local = seg0 == 0x0064 && seg[1] == 0xff9b && seg[2] == 1;
+            let is_ipv4_translated = seg0 == 0
+                && seg[1] == 0
+                && seg[2] == 0
+                && seg[3] == 0
+                && seg[4] == 0xffff
+                && seg[5] == 0;
+            let is_6to4 = seg0 == 0x2002;
+            let is_teredo = seg0 == 0x2001 && seg[1] == 0;
+            let is_discard = seg0 == 0x0100 && seg[1] == 0 && seg[2] == 0 && seg[3] == 0;
+            let is_benchmark = seg0 == 0x2001 && seg[1] == 0x0002 && seg[2] == 0;
+            let is_site_local = (seg0 & 0xffc0) == 0xfec0;
+            let is_doc_3fff = seg0 == 0x3fff && (seg[1] & 0xf000) == 0;
             if v6.is_loopback()
                 || v6.is_unspecified()
                 || v6.is_multicast()
@@ -69,7 +101,16 @@ pub fn validate_ip(ip: IpAddr) -> Result<()> {
                 // Link-local fe80::/10
                 || (seg0 & 0xffc0) == 0xfe80
                 // Documentation 2001:db8::/32
-                || (seg0 == 0x2001 && v6.segments()[1] == 0x0db8)
+                || (seg0 == 0x2001 && seg[1] == 0x0db8)
+                || is_nat64_well_known
+                || is_nat64_local
+                || is_ipv4_translated
+                || is_6to4
+                || is_teredo
+                || is_discard
+                || is_benchmark
+                || is_site_local
+                || is_doc_3fff
             {
                 return Err(IntelError::SsrfBlocked(format!(
                     "disallowed IPv6 address {v6}"
@@ -82,7 +123,10 @@ pub fn validate_ip(ip: IpAddr) -> Result<()> {
 
 fn validate_ipv4(v4: Ipv4Addr) -> Result<()> {
     let oct = v4.octets();
+    let is_this_network = oct[0] == 0;
     let is_cgnat = oct[0] == 100 && (64..=127).contains(&oct[1]);
+    let is_ietf_protocol = oct[0] == 192 && oct[1] == 0 && oct[2] == 0;
+    let is_6to4_relay = oct[0] == 192 && oct[1] == 88 && oct[2] == 99;
     let is_doc = (oct[0] == 192 && oct[1] == 0 && oct[2] == 2)
         || (oct[0] == 198 && oct[1] == 51 && oct[2] == 100)
         || (oct[0] == 203 && oct[1] == 0 && oct[2] == 113);
@@ -95,7 +139,10 @@ fn validate_ipv4(v4: Ipv4Addr) -> Result<()> {
         || v4.is_broadcast()
         || v4.is_unspecified()
         || v4.is_multicast()
+        || is_this_network
         || is_cgnat
+        || is_ietf_protocol
+        || is_6to4_relay
         || is_doc
         || is_benchmark
         || is_reserved
@@ -148,6 +195,11 @@ pub fn sanitize_url(raw: &str) -> String {
 
 /// Reject unsafe archive member paths (zip-slip protection).
 pub fn safe_archive_join(base_dir: &Path, entry_name: &str) -> Result<PathBuf> {
+    if entry_name.contains('\0') || entry_name.contains('\\') {
+        return Err(IntelError::UnsafeArchive(format!(
+            "unsafe path characters in archive: '{entry_name}'"
+        )));
+    }
     let entry_path = Path::new(entry_name);
     if entry_path.is_absolute() {
         return Err(IntelError::UnsafeArchive(format!(
@@ -209,7 +261,12 @@ pub fn csv_formula_safe(value: &str) -> String {
     let Some(first) = value.chars().next() else {
         return String::new();
     };
-    if matches!(first, '=' | '+' | '-' | '@' | '\t' | '\r') {
+    let first_non_ws = value
+        .chars()
+        .find(|c| !c.is_whitespace() && *c != '\u{FEFF}' && !c.is_control());
+    if matches!(first, '=' | '+' | '-' | '@' | '\t' | '\r' | '\n')
+        || matches!(first_non_ws, Some('=' | '+' | '-' | '@'))
+    {
         format!("'{value}")
     } else {
         value.to_string()

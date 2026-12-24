@@ -492,17 +492,32 @@ pub const ADDED_COLUMN_SUFFIXES: &[&str] = &[
 /// Pre-validates headers, records, and unique row IDs BEFORE creating any run row so a failed
 /// import can never leave a phantom `running` job in the ledger.
 #[allow(clippy::too_many_arguments)]
-fn materialize_csv_or_xlsx(path: &Path) -> Result<(PathBuf, Option<NamedTempFile>)> {
+fn materialize_csv_or_xlsx(
+    path: &Path,
+) -> Result<(PathBuf, Option<NamedTempFile>, Option<String>)> {
     if !crate::xlsx::is_xlsx_path(path) {
-        return Ok((path.to_path_buf(), None));
+        return Ok((path.to_path_buf(), None, None));
     }
-    let bytes = std::fs::read(path)?;
+    const MAX_XLSX_BYTES: u64 = 32 * 1024 * 1024;
+    let file = std::fs::File::open(path)?;
+    let mut limited = file.take(MAX_XLSX_BYTES + 1);
+    let mut bytes = Vec::new();
+    limited.read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > MAX_XLSX_BYTES {
+        return Err(IntelError::SizeLimitExceeded {
+            actual: bytes.len() as u64,
+            limit: MAX_XLSX_BYTES,
+        });
+    }
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    let orig_sha = hex::encode(hasher.finalize());
     let parsed = crate::xlsx::parse_xlsx_bytes_to_csv(&bytes)?;
     let mut tmp = NamedTempFile::new()?;
     tmp.write_all(parsed.csv_text.as_bytes())?;
     tmp.flush()?;
     let tmp_path = tmp.path().to_path_buf();
-    Ok((tmp_path, Some(tmp)))
+    Ok((tmp_path, Some(tmp), Some(orig_sha)))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -511,6 +526,7 @@ fn stream_csv_into_run(
     run_id: &str,
     csv_path: &Path,
     recorded_input_path: &Path,
+    recorded_input_sha256: Option<&str>,
     explicit_map: &ColumnMapping,
     requested_fields: &[String],
     enabled_sources: Option<Vec<String>>,
@@ -622,7 +638,9 @@ fn stream_csv_into_run(
     let meta = RunMetadata {
         run_id: run_id.to_string(),
         input_path: recorded_input_path.display().to_string(),
-        input_sha256: input_sha256.clone(),
+        input_sha256: recorded_input_sha256
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| input_sha256.clone()),
         options_json: serde_json::to_string(&snap)?,
         schema_version: RECORD_SCHEMA_VERSION.to_string(),
         resolver_version: RESOLVER_VERSION.to_string(),
@@ -772,7 +790,7 @@ fn stream_csv_into_run(
 }
 
 pub fn read_csv_rows(path: &Path, explicit_map: &ColumnMapping) -> Result<ParsedCsv> {
-    let (effective_path, _xlsx_tmp) = materialize_csv_or_xlsx(path)?;
+    let (effective_path, _xlsx_tmp, _) = materialize_csv_or_xlsx(path)?;
     let file = File::open(&effective_path)?;
     let hash_reader = HashingBomReader::new(BufReader::new(file));
     let mut rdr = csv::ReaderBuilder::new()
@@ -939,7 +957,7 @@ pub fn dry_run_enrich_full(
         pinned_dataset_shas: None,
     };
 
-    let (effective_path, _xlsx_tmp) = materialize_csv_or_xlsx(csv_path)?;
+    let (effective_path, _xlsx_tmp, _) = materialize_csv_or_xlsx(csv_path)?;
     let file = File::open(&effective_path)?;
     let hash_reader = HashingBomReader::new(BufReader::new(file));
     let mut rdr = csv::ReaderBuilder::new()
@@ -1392,11 +1410,26 @@ pub async fn run_enrich_new(
     force_overwrite: bool,
 ) -> Result<EnrichRunResult> {
     if let Some(out) = output_csv {
-        if out.exists() && !force_overwrite {
-            return Err(IntelError::InvalidInput(format!(
-                "output path '{}' already exists; refusing to overwrite silently (choose a new path or pass --overwrite)",
-                out.display()
-            )));
+        if !force_overwrite {
+            let parent = match out.parent() {
+                Some(p) if !p.as_os_str().is_empty() => p,
+                _ => Path::new("."),
+            };
+            let stem = out
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("results");
+            let ev_path = parent.join(format!("{stem}.evidence.jsonl"));
+            let man_path = parent.join(format!("{stem}.manifest.json"));
+            if std::fs::symlink_metadata(out).is_ok()
+                || std::fs::symlink_metadata(&ev_path).is_ok()
+                || std::fs::symlink_metadata(&man_path).is_ok()
+            {
+                return Err(IntelError::InvalidInput(format!(
+                    "one or more output files already exist near '{}'; refusing to overwrite silently (choose a new path or pass --overwrite)",
+                    out.display()
+                )));
+            }
         }
     }
 
@@ -1412,12 +1445,13 @@ pub async fn run_enrich_new(
     } else {
         "normal"
     };
-    let (effective_path, _xlsx_tmp) = materialize_csv_or_xlsx(csv_path)?;
+    let (effective_path, _xlsx_tmp, orig_xlsx_sha) = materialize_csv_or_xlsx(csv_path)?;
     let (_, _, pins) = stream_csv_into_run(
         &scheduler.store,
         &run_id,
         &effective_path,
         csv_path,
+        orig_xlsx_sha.as_deref(),
         explicit_map,
         &opts.requested_fields,
         enabled_sources,
@@ -2126,7 +2160,10 @@ pub fn export_run_outputs(
         .get_run(run_id)?
         .ok_or_else(|| IntelError::NotFound(format!("run '{run_id}' not found")))?;
 
-    let parent = output_csv.parent().unwrap_or_else(|| Path::new("."));
+    let parent = match output_csv.parent() {
+        Some(p) if !p.as_os_str().is_empty() => p,
+        _ => Path::new("."),
+    };
     std::fs::create_dir_all(parent)?;
     let stem = output_csv
         .file_stem()

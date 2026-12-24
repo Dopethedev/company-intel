@@ -88,10 +88,22 @@ fn to_winansi_escaped(input: &str) -> String {
     for ch in input.chars() {
         let byte_opt: Option<u8> = match ch {
             '\r' | '\n' | '\t' => Some(b' '),
-            c if (c as u32) < 0x20 => None,
+            c if (c as u32) < 0x20 || (c as u32) == 0x7F => None,
             c if (c as u32) <= 0x7E => Some(c as u8),
-            // Common typography & currency mapped to WinAnsi bytes
+            // Common typography & currency mapped to WinAnsi (Windows-1252) bytes
             '\u{20AC}' => Some(0x80), // €
+            '\u{201A}' => Some(0x82), // ‚
+            '\u{0192}' => Some(0x83), // ƒ
+            '\u{201E}' => Some(0x84), // „
+            '\u{2026}' => Some(0x85), // …
+            '\u{2020}' => Some(0x86), // †
+            '\u{2021}' => Some(0x87), // ‡
+            '\u{02C6}' => Some(0x88), // ˆ
+            '\u{2030}' => Some(0x89), // ‰
+            '\u{0160}' => Some(0x8A), // Š
+            '\u{2039}' => Some(0x8B), // ‹
+            '\u{0152}' => Some(0x8C), // Œ
+            '\u{017D}' => Some(0x8E), // Ž
             '\u{2018}' => Some(0x91), // ‘
             '\u{2019}' => Some(0x92), // ’
             '\u{201C}' => Some(0x93), // “
@@ -99,7 +111,13 @@ fn to_winansi_escaped(input: &str) -> String {
             '\u{2022}' => Some(0x95), // •
             '\u{2013}' => Some(0x96), // –
             '\u{2014}' => Some(0x97), // —
+            '\u{02DC}' => Some(0x98), // ˜
             '\u{2122}' => Some(0x99), // ™
+            '\u{0161}' => Some(0x9A), // š
+            '\u{203A}' => Some(0x9B), // ›
+            '\u{0153}' => Some(0x9C), // œ
+            '\u{017E}' => Some(0x9E), // ž
+            '\u{0178}' => Some(0x9F), // Ÿ
             '\u{00A0}' => Some(0x20), // NBSP -> space
             '\u{00A3}' => Some(0xA3), // £
             '\u{00A5}' => Some(0xA5), // ¥
@@ -108,7 +126,6 @@ fn to_winansi_escaped(input: &str) -> String {
             '\u{00AE}' => Some(0xAE), // ®
             '\u{00B0}' => Some(0xB0), // °
             '\u{00B7}' => Some(0xB7), // ·
-            '\u{2026}' => Some(0x85), // …
             '\u{2192}' => {
                 out.push_str("->");
                 continue;
@@ -343,7 +360,12 @@ impl PdfBuilder {
         } else {
             format!("{title}: {body}")
         };
-        let lines = wrap_text(&full_text, Font::Regular, 8.0, inner_w);
+        let wrap_font = if title.is_empty() {
+            Font::Regular
+        } else {
+            Font::Bold
+        };
+        let lines = wrap_text(&full_text, wrap_font, 8.0, inner_w);
         let box_h = (lines.len() as f32) * 10.5 + 10.0;
         self.ensure_space(box_h + 6.0);
         let y_bot = self.y - box_h;
@@ -364,7 +386,7 @@ impl PdfBuilder {
 
     fn draw_table_header(&mut self, cols: &[(&str, f32)]) {
         let header_h = 16.0;
-        self.ensure_space(header_h + 18.0);
+        self.ensure_space(header_h + 36.0);
         let y_bot = self.y - header_h;
         self.draw_rect_fill(MARGIN_X, y_bot, CONTENT_W, header_h, COLOR_NAVY);
         let mut cx = MARGIN_X + 4.0;
