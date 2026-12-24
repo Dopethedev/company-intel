@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.company-intel/schemas/record.v1.schema.json",
+  "title": "Company Intel Canonical Record v1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "resolver_version",
+    "synthetic_demo",
+    "generated_at",
+    "input",
+    "identity_state",
+    "retrieval_state",
+    "summary",
+    "acceptance_rule",
+    "candidate_set_fingerprint"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "resolver_version": { "type": "string" },
+    "synthetic_demo": { "type": "boolean" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "identity_state": {
+      "type": "string",
+      "enum": ["verified", "review", "conflict", "unresolved", "user_selected"]
+    },
+    "retrieval_state": {
+      "type": "string",
+      "enum": ["complete", "partial", "unavailable", "deferred"]
+    },
+    "summary": { "type": "string" },
+    "acceptance_rule": { "type": "string" },
+    "missing_information": { "type": ["string", "null"] },
+    "selected_candidate_id": { "type": ["string", "null"] },
+    "candidate_set_fingerprint": { "type": "string", "minLength": 8 },
+    "runner_up_margin": { "type": ["integer", "null"] },
+    "withheld_fields": { "type": "array", "items": { "type": "string" } },
+    "candidates": { "type": "array" },
+    "conflicts": { "type": "array" },
+    "fields": { "type": "object" },
+    "competing_fields": { "type": "object" },
+    "website": { "type": ["object", "null"] },
+    "job_boards": { "type": "array" },
+    "sources": { "type": "array" },
+    "skipped_calls": { "type": "array", "items": { "type": "string" } },
+    "stale_warnings": { "type": "array", "items": { "type": "string" } },
+    "review_note": { "type": ["string", "null"] },
+    "pause_reason": { "type": ["string", "null"] },
+    "source_comparison": { "type": ["object", "null"] }
+  }
+}

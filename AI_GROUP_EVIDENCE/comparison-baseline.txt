@@ -1,0 +1,44 @@
+binary sha256 015e7dfcc55942d0c5b4700cc7511da59159ad9bf36931305b69e21e45ad06c6
+PASS  active control                       active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+PASS  child filter
+PASS  reverse filter
+PASS  dedup
+PASS  compact fixture
+UNMET accounting first                     active/history/disputed/exceptions/cycle-flags=0/1/0/0/0
+UNMET filing first                         active/history/disputed/exceptions/cycle-flags=0/1/0/0/0
+UNMET position three                       active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+UNMET accounting period alone              active/history/disputed/exceptions/cycle-flags=0/1/0/0/0
+UNMET actual historical end date           end=2023-12-31T00:00:00.000Z
+UNMET cycle masked by accounting period    active/history/disputed/exceptions/cycle-flags=1/1/0/0/0
+UNMET null annulled                        rc=0 active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+UNMET null duplicate                       rc=0 active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+UNMET missing status                       rc=0 active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+UNMET invented status                      rc=0 active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+UNMET invalid calendar date                rc=0 active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+UNMET published vs retired mismatch        rc=0 active/history/disputed/exceptions/cycle-flags=1/0/0/0/0
+UNMET invalid end outside history          rc=0 active/history/disputed/exceptions/cycle-flags=0/1/0/0/0
+PASS  old exception spelling               active/history/disputed/exceptions/cycle-flags=0/0/0/1/0
+UNMET dotted exception spelling            active/history/disputed/exceptions/cycle-flags=0/0/0/0/0
+UNMET unrecognized RR file                 rc=0
+UNMET conflicting child columns            rc=0
+UNMET unrecognized exception file          rc=0
+UNMET cross-type circular claims           active/history/disputed/exceptions/cycle-flags=3/0/0/0/0
+PASS  distinct direct and ultimate         active/history/disputed/exceptions/cycle-flags=3/0/0/0/0
+PASS  ordinary cycle control
+PASS  stable edge order
+UNMET scoped cycle details                 unrelated flags=3
+PASS  compact JSONL
+PASS  invalid LEI filter
+--- Proposed group comparison ---
+UNMET verified parent switch               rc=2 got=(None, None)
+UNMET period reorder stable                rc=2 got=(None, None)
+UNMET newly observed                       rc=2 got=(None, None)
+UNMET missing is unconfirmed               rc=2 got=(None, None)
+UNMET explicit inactive                    rc=2 got=(None, None)
+UNMET cycle withholds change               rc=2 got=(None, None)
+UNMET same-role disagreement               rc=2 got=(None, None)
+UNMET unrelated exception                  rc=2 got=(None, None)
+UNMET direct and ultimate independent      rc=2 got=(None, None)
+UNMET no transitive inference              rc=2 got=(None, None)
+PASS  no local DB created
+Passed 12 Unmet 29

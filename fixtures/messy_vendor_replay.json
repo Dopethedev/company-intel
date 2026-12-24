@@ -1,0 +1,276 @@
+{
+  "synthetic": true,
+  "description": "Synthetic offline replay fixture for the 5-vendor messy sample list (2 clean verified, 2 similar-name collisions, 1 missing filing). NOT live production data.",
+  "responses": {
+    "https://api.gleif.org/api/v1/lei-records/549300DEMO0000000001": {
+      "status": 200,
+      "content_type": "application/vnd.api+json",
+      "etag": "\"messy-sample-v1\"",
+      "body": {
+        "meta": { "goldenCopy": { "publishDate": "2026-12-22T00:00:00Z" } },
+        "data": {
+          "type": "lei-records",
+          "id": "549300DEMO0000000001",
+          "attributes": {
+            "lei": "549300DEMO0000000001",
+            "entity": {
+              "legalName": { "name": "Meridian Cloud Systems Ltd", "language": "en" },
+              "legalAddress": { "city": "London", "country": "GB", "postalCode": "EC2A 4NE" },
+              "headquartersAddress": { "city": "London", "country": "GB", "postalCode": "EC2A 4NE" },
+              "jurisdiction": "GB",
+              "registeredAt": { "id": "RA000585" },
+              "registeredAs": "00445790",
+              "status": "ACTIVE"
+            },
+            "registration": {
+              "status": "ISSUED",
+              "lastUpdateDate": "2026-12-01T00:00:00Z",
+              "corroborationLevel": "FULLY_CORROBORATED"
+            },
+            "bic": ["MERIGB2LXXX"]
+          }
+        }
+      }
+    },
+    "https://meridian-cloud.example/": {
+      "status": 200,
+      "content_type": "text/html",
+      "body_text": "<html><head><title>Meridian Cloud</title><script type=\"application/ld+json\">{\"@type\":\"Organization\",\"legalName\":\"Meridian Cloud Systems Ltd\"}</script></head><body><p>Welcome to Meridian Cloud.</p><a href=\"/legal\">Legal Notice</a><a href=\"/careers\">Careers</a></body></html>"
+    },
+    "https://meridian-cloud.example/legal": {
+      "status": 200,
+      "content_type": "text/html",
+      "body_text": "<html><head><title>Legal Notice</title></head><body><p>Meridian Cloud Systems Ltd. Company Number: 00445790. LEI: 549300DEMO0000000001.</p></body></html>"
+    },
+    "https://meridian-cloud.example/careers": {
+      "status": 200,
+      "content_type": "text/html",
+      "body_text": "<html><head><title>Careers</title></head><body><a href=\"https://boards.greenhouse.io/meridiancloud\">Open Roles</a></body></html>"
+    },
+    "https://boards-api.greenhouse.io/v1/boards/meridiancloud/jobs": {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "jobs": [
+          {
+            "id": 1001,
+            "title": "Systems Engineer (Rust)",
+            "location": { "name": "London, UK" },
+            "absolute_url": "https://boards.greenhouse.io/meridiancloud/jobs/1001",
+            "updated_at": "2026-12-20T10:00:00Z"
+          },
+          {
+            "id": 1002,
+            "title": "Data Quality Analyst",
+            "location": { "name": "Remote - UK" },
+            "absolute_url": "https://boards.greenhouse.io/meridiancloud/jobs/1002",
+            "updated_at": "2026-12-21T12:00:00Z"
+          }
+        ],
+        "meta": { "total": 2 }
+      }
+    },
+    "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Northstar%20Labs&page[size]=10&page[number]=1&filter[entity.legalAddress.country]=GB": {
+      "status": 200,
+      "content_type": "application/vnd.api+json",
+      "body": {
+        "meta": { "goldenCopy": { "publishDate": "2026-12-22T00:00:00Z" }, "pagination": { "total": 2 } },
+        "data": [
+          {
+            "type": "lei-records",
+            "id": "549300NORTH000000001",
+            "attributes": {
+              "lei": "549300NORTH000000001",
+              "entity": {
+                "legalName": { "name": "Northstar Labs Ltd", "language": "en" },
+                "legalAddress": { "city": "Leeds", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "00123456",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-11-15T00:00:00Z" }
+            }
+          },
+          {
+            "type": "lei-records",
+            "id": "549300NORTH000000002",
+            "attributes": {
+              "lei": "549300NORTH000000002",
+              "entity": {
+                "legalName": { "name": "Northstar Labs Limited", "language": "en" },
+                "legalAddress": { "city": "Bristol", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "00987654",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-11-18T00:00:00Z" }
+            }
+          }
+        ]
+      }
+    },
+    "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Northstar%20Labs&page[size]=10&page[number]=1": {
+      "status": 200,
+      "content_type": "application/vnd.api+json",
+      "body": {
+        "meta": { "goldenCopy": { "publishDate": "2026-12-22T00:00:00Z" }, "pagination": { "total": 2 } },
+        "data": [
+          {
+            "type": "lei-records",
+            "id": "549300NORTH000000001",
+            "attributes": {
+              "lei": "549300NORTH000000001",
+              "entity": {
+                "legalName": { "name": "Northstar Labs Ltd", "language": "en" },
+                "legalAddress": { "city": "Leeds", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "00123456",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-11-15T00:00:00Z" }
+            }
+          },
+          {
+            "type": "lei-records",
+            "id": "549300NORTH000000002",
+            "attributes": {
+              "lei": "549300NORTH000000002",
+              "entity": {
+                "legalName": { "name": "Northstar Labs Limited", "language": "en" },
+                "legalAddress": { "city": "Bristol", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "00987654",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-11-18T00:00:00Z" }
+            }
+          }
+        ]
+      }
+    },
+    "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Apex%20Logistics&page[size]=10&page[number]=1&filter[entity.legalAddress.country]=GB": {
+      "status": 200,
+      "content_type": "application/vnd.api+json",
+      "body": {
+        "meta": { "goldenCopy": { "publishDate": "2026-12-22T00:00:00Z" }, "pagination": { "total": 2 } },
+        "data": [
+          {
+            "type": "lei-records",
+            "id": "549300APEX0000000001",
+            "attributes": {
+              "lei": "549300APEX0000000001",
+              "entity": {
+                "legalName": { "name": "Apex Logistics Services Ltd", "language": "en" },
+                "legalAddress": { "city": "Manchester", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "07812340",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-10-20T00:00:00Z" }
+            }
+          },
+          {
+            "type": "lei-records",
+            "id": "549300APEX0000000002",
+            "attributes": {
+              "lei": "549300APEX0000000002",
+              "entity": {
+                "legalName": { "name": "Apex Logistics Group Limited", "language": "en" },
+                "legalAddress": { "city": "Birmingham", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "08945120",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-11-04T00:00:00Z" }
+            }
+          }
+        ]
+      }
+    },
+    "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Apex%20Logistics&page[size]=10&page[number]=1": {
+      "status": 200,
+      "content_type": "application/vnd.api+json",
+      "body": {
+        "meta": { "goldenCopy": { "publishDate": "2026-12-22T00:00:00Z" }, "pagination": { "total": 2 } },
+        "data": [
+          {
+            "type": "lei-records",
+            "id": "549300APEX0000000001",
+            "attributes": {
+              "lei": "549300APEX0000000001",
+              "entity": {
+                "legalName": { "name": "Apex Logistics Services Ltd", "language": "en" },
+                "legalAddress": { "city": "Manchester", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "07812340",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-10-20T00:00:00Z" }
+            }
+          },
+          {
+            "type": "lei-records",
+            "id": "549300APEX0000000002",
+            "attributes": {
+              "lei": "549300APEX0000000002",
+              "entity": {
+                "legalName": { "name": "Apex Logistics Group Limited", "language": "en" },
+                "legalAddress": { "city": "Birmingham", "country": "GB" },
+                "jurisdiction": "GB",
+                "registeredAt": { "id": "RA000585" },
+                "registeredAs": "08945120",
+                "status": "ACTIVE"
+              },
+              "registration": { "status": "ISSUED", "lastUpdateDate": "2026-11-04T00:00:00Z" }
+            }
+          }
+        ]
+      }
+    },
+    "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Beacon%20Precision%20Parts%20Ltd&page[size]=10&page[number]=1&filter[entity.legalAddress.country]=GB": {
+      "status": 200,
+      "content_type": "application/vnd.api+json",
+      "body": {
+        "meta": { "goldenCopy": { "publishDate": "2026-12-22T00:00:00Z" }, "pagination": { "total": 0 } },
+        "data": []
+      }
+    },
+    "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Beacon%20Precision%20Parts%20Ltd&page[size]=10&page[number]=1": {
+      "status": 200,
+      "content_type": "application/vnd.api+json",
+      "body": {
+        "meta": { "goldenCopy": { "publishDate": "2026-12-22T00:00:00Z" }, "pagination": { "total": 0 } },
+        "data": []
+      }
+    },
+    "https://data.sec.gov/submissions/CIK0000999001.json": {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "cik": "0000999001",
+        "name": "SYNTHETIC ACME HOLDINGS INC",
+        "stateOfIncorporation": "DE",
+        "tickers": ["SACME"],
+        "exchanges": ["Nasdaq"],
+        "sic": "7372",
+        "website": "https://synthetic-acme.example",
+        "addresses": { "business": { "city": "Austin", "stateOrCountry": "TX" } },
+        "filings": {
+          "recent": {
+            "form": ["8-K", "10-K"],
+            "filingDate": ["2026-11-12", "2026-02-20"],
+            "accessionNumber": ["0000999001-26-000042", "0000999001-26-000005"],
+            "primaryDocument": ["form8k.htm", "form10k.htm"]
+          }
+        }
+      }
+    }
+  }
+}

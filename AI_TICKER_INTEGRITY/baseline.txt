@@ -1,0 +1,45 @@
+binary sha256 025e61e8186b5e1abe0cdaaeaf3001b4705e534c5eee1737d8120a7280fbadd1
+UNMET ticker-lookup-exact                rc=3 ciks=[]
+UNMET ticker-lookup-case                 rc=3 ciks=[]
+PASS  empty-ticker-rejected              rc=3
+PASS  exact-cik-still-works
+UNMET ticker-vs-cik                      state=verified summary=Verified 'SYNTHETIC ACME HOLDINGS INC' via uncontested authoritative exact identifier match (95/100).
+PASS  agreeing-cik                       verified
+PASS  dry-map
+UNMET dry-valid                          ['row 1: no identifier, domain, or company name present', 'row 2: no identifier, domain, or company name present']
+UNMET dry-distinct                       duplicates=1
+UNMET dry-ticker-dataset                 []
+UNMET dry-budget                         max=0
+UNMET dry-routing                        destinations=[] fields=[]
+PASS  offline-preview-private
+UNMET offline-ticker-mapping
+UNMET dry-missing-dataset                []
+PASS  provider-disabled
+UNMET mapped-ticker
+UNMET preview-vs-actual                  advertised_max=0 replay_calls=2
+PASS  two-distinct-symbols
+PASS  ticker-only-conservative           ['review', 'review']
+UNMET explain-crosswalk                  One candidate matched on name/hint only; no authoritative ID or valid operator legal notice confirms it.
+UNMET per-row-source
+PASS  sample-isolated
+PASS  revision/pause
+PASS  revision/distinct-versions
+PASS  revision/pin-metadata
+UNMET revision/resumed-issuer            pin=sample:2026-01-01 expected=['0000999001'] resumed=['0000999002']
+PASS  revision/bundle-integrity          structural verification only
+PASS  revision/new-run-uses-new
+UNMET revision/reexport-stable
+PASS  same-date/pause
+PASS  same-date/distinct-versions
+PASS  same-date/pin-metadata
+UNMET same-date/resumed-issuer           pin=sample:2026-01-01 expected=['0000999001'] resumed=['0000999002']
+PASS  same-date/bundle-integrity         structural verification only
+PASS  same-date/new-run-uses-new
+UNMET same-date/reexport-stable
+UNMET reject-empty-update                exit=0
+UNMET keep-last-good-empty               candidate=[]
+UNMET reject-unusable-update             exit=0
+UNMET keep-last-good-unusable            candidate=[]
+UNMET reject-blank-update                exit=0
+UNMET keep-last-good-blank               candidate=[]
+Passed 19 Unmet 24

@@ -1,0 +1,16 @@
+{
+  "run_id": "run_193f3461ee1c",
+  "status": "completed",
+  "total_rows": 85,
+  "completed_rows": 85,
+  "verified_rows": 25,
+  "review_rows": 60,
+  "conflict_rows": 0,
+  "unresolved_rows": 0,
+  "requests_used": 85,
+  "requests_this_invocation": 85,
+  "output_csv": "evaluation/v2_prospective/runs/run_01/pred.csv",
+  "evidence_jsonl": "evaluation/v2_prospective/runs/run_01/pred.evidence.jsonl",
+  "manifest_json": "evaluation/v2_prospective/runs/run_01/pred.manifest.json",
+  "output_version": 1
+}

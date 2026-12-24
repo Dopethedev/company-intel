@@ -1,0 +1,26 @@
+{
+  "column_prefix": "ci_",
+  "dataset_namespace": "normal",
+  "dataset_pins": {},
+  "exported_at": "2026-12-23T07:07:37.358847500+00:00",
+  "files": {
+    "csv": {
+      "path": "pred.csv",
+      "sha256": "d12f88673bf6c0803c3b389fe5cddc2ac51fed5174dbf9ef78043a0409dd134a"
+    },
+    "evidence_jsonl": {
+      "path": "pred.evidence.jsonl",
+      "sha256": "251e01e9986c5ac78fe0c482c3cee50cde0893b3eb34cc4cad6ef2ff8c713374"
+    }
+  },
+  "output_version": 1,
+  "replay_data_present": false,
+  "resolver_version": "0.1.0",
+  "row_count": 85,
+  "row_key_column": "ci_row_key",
+  "row_key_format": "rk1:hex-utf8",
+  "run_id": "run_193f3461ee1c",
+  "sample_data_present": false,
+  "schema_version": "1.0.0",
+  "spreadsheet_safe_csv": true
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "resolver_version": "0.1.0",
+  "synthetic_demo": false,
+  "generated_at": "2026-12-22T08:46:00.521250662Z",
+  "input": {
+    "row_id": null,
+    "raw_query": null,
+    "name": null,
+    "domain": null,
+    "country": null,
+    "registry": null,
+    "number": null,
+    "lei": "549300MISSING0000009",
+    "cik": null,
+    "ticker": null,
+    "job_board_urls": []
+  },
+  "identity_state": "unresolved",
+  "retrieval_state": "unavailable",
+  "summary": "No matching legal entity candidate was found from enabled sources.",
+  "acceptance_rule": "no_candidates",
+  "missing_information": "Supply an official registration number, LEI, SEC CIK, or import the relevant local registry snapshot.",
+  "candidate_set_fingerprint": "e3b0c44298fc1c14",
+  "withheld_fields": [
+    "legal_status",
+    "filings",
+    "company-wide job count"
+  ],
+  "job_boards": [
+    {
+      "provider": "greenhouse",
+      "board_token": "none",
+      "outcome": "no_board_linked",
+      "observed_count": null,
+      "is_shared_board": false,
+      "partial_reason": "no explicit board link supplied or found on site",
+      "observed_at": "2026-12-22T08:46:00.521250662Z",
+      "freshness": "unknown"
+    }
+  ],
+  "sources": [
+    {
+      "source_name": "gleif",
+      "status": "unavailable",
+      "detail": "offline mode blocked outbound request to https://api.gleif.org/api/v1/lei-records/549300MISSING0000009"
+    }
+  ]
+}

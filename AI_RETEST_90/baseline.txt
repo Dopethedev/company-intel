@@ -1,0 +1,40 @@
+binary_sha256 98b8abe2953c52ae7974693299e17a189c6cd777e8730467e5a76d65cccf3ba3
+PASS control/complete
+PASS resume/budget-0 paused
+PASS resume/budget-1 paused
+PASS resume/budget-2 paused
+PASS resume/budget-3 paused
+PASS resume/budget-4 paused
+PASS resume/budget-5 paused
+PASS resume/budget-6 paused
+PASS resume/budget-7 paused
+PASS resume/budget-8 completed
+PASS resume/budget-9 completed
+PASS jsonl/lookup physical_lines=1
+UNMET jsonl/dry-run physical_lines=57
+UNMET jsonl/enrich physical_lines=19
+UNMET jsonl/runs-list physical_lines=34
+UNMET jsonl/runs-show physical_lines=20
+UNMET jsonl/runs-export physical_lines=14
+UNMET jsonl/runs-diff physical_lines=21
+UNMET jsonl/explain physical_lines=56
+UNMET jsonl/sources physical_lines=210
+UNMET jsonl/datasets physical_lines=29
+UNMET jsonl/cache physical_lines=49
+UNMET jsonl/verify physical_lines=34
+UNMET jsonl/pack physical_lines=27
+UNMET jsonl/inspect physical_lines=58
+UNMET jsonl/bundle-verify physical_lines=34
+UNMET jsonl/bundle-explain physical_lines=57
+UNMET jsonl/unpack physical_lines=46
+PASS roundtrip/exact
+PASS roundtrip/no-recipient-db
+PASS page/0
+PASS page/1
+PASS page/127
+PASS page/128
+PASS page/129
+PASS page/255
+PASS page/256
+PASS page/257
+Passed 22 Unmet 16

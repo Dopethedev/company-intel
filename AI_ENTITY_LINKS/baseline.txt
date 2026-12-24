@@ -1,0 +1,45 @@
+Binary be6bf2ce9c099b4af458fa81e59883edd0250ebecb192b0e7000b7152baebe9d
+A. Can the same entity agree with itself across GLEIF and Companies House?
+PASS  gleif-only                  expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+PASS  snapshot-only               expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('companies-house-basic', 100)]
+PASS  same-site-ch-only           expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('companies-house-basic', 100)]
+PASS  same-site-gleif-only        expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  both-domain                 expected=linked   review     jobs=None boards=['meridiancloud'] ambiguous_candidates_need_review [('companies-house-basic', 100), ('gleif', 100)]
+FAIL  both-with-name              expected=linked   review     jobs=None boards=['meridiancloud'] ambiguous_candidates_need_review [('companies-house-basic', 100), ('gleif', 100)]
+FAIL  both-exact-id               expected=same-id  review     jobs=None boards=[] ambiguous_candidates_need_review [('gleif', 100), ('companies-house-basic', 97)]
+FAIL  both-id-name                expected=same-id  review     jobs=None boards=[] ambiguous_candidates_need_review [('companies-house-basic', 100), ('gleif', 100)]
+PASS  different-number            expected=abstain  conflict   jobs=None boards=[] disqualifying_identifier_conflict [('companies-house-basic', 97), ('gleif', 37)]
+PASS  duplicate-name-only         expected=abstain  review     jobs=None boards=[] insufficient_corroboration_single_candidate [('companies-house-basic', 68)]
+B. Whose site is this?
+PASS  inline-operator             expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+PASS  split-lei                   expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  two-operators               expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  two-operators-reverse       expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  imprint-wrong-name          expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+PASS  false-name-one-id           expected=abstain  review     jobs=None boards=['meridiancloud'] insufficient_corroboration_single_candidate [('gleif', 47)]
+FAIL  negative-operator           expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  different-subject           expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  supplier-heading            expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  hidden-important            expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  external-legal-redirect     expected=abstain  verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+PASS  correct-plus-supplier       expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+C. Does a job link belong to the accepted operator?
+PASS  visible-board               expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  board-hidden-parent         expected=no-board verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  board-external-redirect     expected=legal    verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+PASS  important-visible           expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+FAIL  partner-board               expected=legal    verified   jobs=2 boards=['birchbakery'] site_legal_notice_corroborated [('gleif', 100)]
+PASS  user-only-board             expected=legal    verified   jobs=None boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+PASS  user-and-visible-board      expected=full     verified   jobs=2 boards=['meridiancloud'] site_legal_notice_corroborated [('gleif', 100)]
+D. CSV review, select and revert. Each exported bundle must verify.
+PASS  review-own-state            ['review', 'user_selected', 'review'] restored=True
+FAIL  review-own-title            ['Meridian Cloud', '', 'Meridian Cloud']
+PASS  review-own-jobs             ['', '2', '']
+PASS  review-partner-state        ['review', 'user_selected', 'review'] restored=True
+FAIL  review-partner-title        ['Meridian Cloud', '', 'Meridian Cloud']
+FAIL  review-partner-jobs         ['', '2', '']
+E. Frozen historical data, read-only. No new holdout claim.
+FAIL  missing-input-digest        binding, held-out, release, CSV-eligible, JSONL-eligible = [False, True, False, True, True]
+FAIL  only-label-hash             binding, held-out, release, CSV-eligible, JSONL-eligible = [True, True, False, True, True]
+FAIL  mismatched-label-hash       binding, held-out, release, CSV-eligible, JSONL-eligible = [False, True, False, True, True]
+Unmet targets: 21 both-domain, both-with-name, both-exact-id, both-id-name, two-operators, two-operators-reverse, imprint-wrong-name, negative-operator, different-subject, supplier-heading, hidden-important, external-legal-redirect, board-hidden-parent, board-external-redirect, partner-board, review-own-title, review-partner-title, review-partner-jobs, missing-input-digest, only-label-hash, mismatched-label-hash

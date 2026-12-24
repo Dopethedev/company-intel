@@ -1,0 +1,19 @@
+{
+  "run_id": "run_23d41961103b",
+  "status": "completed",
+  "total_rows": 216,
+  "completed_rows": 216,
+  "pending_rows": 0,
+  "deferred_rows": 0,
+  "verified_rows": 138,
+  "review_rows": 53,
+  "conflict_rows": 7,
+  "unresolved_rows": 18,
+  "requests_used": 243,
+  "requests_this_invocation": 243,
+  "output_csv": "evaluation/v3_blind/runs/run_01/pred.csv",
+  "evidence_jsonl": "evaluation/v3_blind/runs/run_01/pred.evidence.jsonl",
+  "manifest_json": "evaluation/v3_blind/runs/run_01/pred.manifest.json",
+  "output_version": 1,
+  "next_action": "Completed with rows awaiting review. Export queue with `intel review run_23d41961103b --export queue.csv`."
+}

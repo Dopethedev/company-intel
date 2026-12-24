@@ -1,0 +1,185 @@
+[
+  {
+    "id": "syn-01-exact-lei",
+    "family": "meridian",
+    "input_type": "lei",
+    "synthetic": true,
+    "input": { "name": "Meridian Cloud Systems Ltd", "country": "GB", "lei": "549300DEMO0000000001", "job_board_urls": [] },
+    "candidates": [
+      {
+        "candidate_id": "gleif:LEI:549300DEMO0000000001",
+        "subject_kind": "legal_entity",
+        "source_name": "gleif",
+        "display_name": "Meridian Cloud Systems Ltd",
+        "legal_name": "Meridian Cloud Systems Ltd",
+        "jurisdiction": "GB",
+        "country": "GB",
+        "lei": "549300DEMO0000000001",
+        "registry": "GB",
+        "registry_number": "00445790",
+        "company_status": "ACTIVE",
+        "retrieval_mode": "fixture_synthetic",
+        "freshness": "snapshot",
+        "score": 0,
+        "contributions": []
+      }
+    ],
+    "gold_candidate_id": "gleif:LEI:549300DEMO0000000001",
+    "expect_conflict": false
+  },
+  {
+    "id": "syn-02-ambiguous-northstar",
+    "family": "northstar",
+    "input_type": "name_country",
+    "synthetic": true,
+    "input": { "name": "Northstar Labs", "country": "GB", "job_board_urls": [] },
+    "candidates": [
+      {
+        "candidate_id": "gleif:LEI:549300NORTH000000001",
+        "subject_kind": "legal_entity",
+        "source_name": "gleif",
+        "display_name": "Northstar Labs Ltd",
+        "legal_name": "Northstar Labs Ltd",
+        "jurisdiction": "GB",
+        "country": "GB",
+        "city": "Leeds",
+        "lei": "549300NORTH000000001",
+        "registry": "GB",
+        "registry_number": "00123456",
+        "company_status": "ACTIVE",
+        "retrieval_mode": "fixture_synthetic",
+        "freshness": "snapshot",
+        "score": 0,
+        "contributions": []
+      },
+      {
+        "candidate_id": "gleif:LEI:549300NORTH000000002",
+        "subject_kind": "legal_entity",
+        "source_name": "gleif",
+        "display_name": "Northstar Labs Limited",
+        "legal_name": "Northstar Labs Limited",
+        "jurisdiction": "GB",
+        "country": "GB",
+        "city": "Bristol",
+        "lei": "549300NORTH000000002",
+        "registry": "GB",
+        "registry_number": "00987654",
+        "company_status": "ACTIVE",
+        "retrieval_mode": "fixture_synthetic",
+        "freshness": "snapshot",
+        "score": 0,
+        "contributions": []
+      }
+    ],
+    "gold_candidate_id": null,
+    "expect_conflict": false
+  },
+  {
+    "id": "syn-03-conflict-number",
+    "family": "meridian",
+    "input_type": "conflicting_ids",
+    "synthetic": true,
+    "input": { "name": "Meridian Cloud Systems Ltd", "registry": "GB", "number": "00999999", "lei": "549300DEMO0000000001", "job_board_urls": [] },
+    "candidates": [
+      {
+        "candidate_id": "gleif:LEI:549300DEMO0000000001",
+        "subject_kind": "legal_entity",
+        "source_name": "gleif",
+        "display_name": "Meridian Cloud Systems Ltd",
+        "legal_name": "Meridian Cloud Systems Ltd",
+        "jurisdiction": "GB",
+        "country": "GB",
+        "lei": "549300DEMO0000000001",
+        "registry": "GB",
+        "registry_number": "00445790",
+        "company_status": "ACTIVE",
+        "retrieval_mode": "fixture_synthetic",
+        "freshness": "snapshot",
+        "score": 0,
+        "contributions": []
+      }
+    ],
+    "gold_candidate_id": null,
+    "expect_conflict": true
+  },
+  {
+    "id": "syn-04-single-fuzzy-abstains",
+    "family": "harbor",
+    "input_type": "name_only",
+    "synthetic": true,
+    "input": { "name": "Harbor Tech", "job_board_urls": [] },
+    "candidates": [
+      {
+        "candidate_id": "gleif:LEI:549300HARBOR00000001",
+        "subject_kind": "legal_entity",
+        "source_name": "gleif",
+        "display_name": "Harbor Tech Holdings LLC",
+        "legal_name": "Harbor Tech Holdings LLC",
+        "jurisdiction": "US-DE",
+        "country": "US",
+        "lei": "549300HARBOR00000001",
+        "company_status": "ACTIVE",
+        "retrieval_mode": "fixture_synthetic",
+        "freshness": "snapshot",
+        "score": 0,
+        "contributions": []
+      }
+    ],
+    "gold_candidate_id": null,
+    "expect_conflict": false
+  },
+  {
+    "id": "syn-05-exact-gb-leading-zeroes",
+    "family": "meridian",
+    "input_type": "registry_number",
+    "synthetic": true,
+    "input": { "registry": "gb", "number": "00445790", "job_board_urls": [] },
+    "candidates": [
+      {
+        "candidate_id": "companies-house-basic:GB:00445790",
+        "subject_kind": "legal_entity",
+        "source_name": "companies-house-basic",
+        "display_name": "MERIDIAN CLOUD SYSTEMS LTD",
+        "legal_name": "MERIDIAN CLOUD SYSTEMS LTD",
+        "jurisdiction": "GB",
+        "country": "GB",
+        "registry": "GB",
+        "registry_number": "00445790",
+        "company_status": "Active",
+        "retrieval_mode": "fixture_synthetic",
+        "freshness": "snapshot",
+        "score": 0,
+        "contributions": []
+      }
+    ],
+    "gold_candidate_id": "companies-house-basic:GB:00445790",
+    "expect_conflict": false
+  },
+  {
+    "id": "syn-06-exact-cik",
+    "family": "acme",
+    "input_type": "cik",
+    "synthetic": true,
+    "input": { "cik": "0000999001", "job_board_urls": [] },
+    "candidates": [
+      {
+        "candidate_id": "sec-edgar:CIK:0000999001",
+        "subject_kind": "securities_filer",
+        "source_name": "sec-edgar",
+        "display_name": "SYNTHETIC ACME HOLDINGS INC",
+        "legal_name": "SYNTHETIC ACME HOLDINGS INC",
+        "jurisdiction": "US-DE",
+        "country": "US",
+        "cik": "0000999001",
+        "registry": "US-SEC",
+        "registry_number": "0000999001",
+        "retrieval_mode": "fixture_synthetic",
+        "freshness": "snapshot",
+        "score": 0,
+        "contributions": []
+      }
+    ],
+    "gold_candidate_id": "sec-edgar:CIK:0000999001",
+    "expect_conflict": false
+  }
+]

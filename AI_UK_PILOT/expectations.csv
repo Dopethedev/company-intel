@@ -1,0 +1,22 @@
+row_id,case_type,desired_action,number_if_verified,name_if_verified,reference_1,reference_2
+E01,number_only,verified,00445790,TESCO PLC,https://find-and-update.company-information.service.gov.uk/company/00445790,
+E02,number_only,verified,00519500,TESCO STORES LIMITED,https://find-and-update.company-information.service.gov.uk/company/00519500,
+E03,number_only,verified,00048839,BARCLAYS PLC,https://find-and-update.company-information.service.gov.uk/company/00048839,
+E04,number_only,verified,01026167,BARCLAYS BANK PLC,https://find-and-update.company-information.service.gov.uk/company/01026167,
+E05,number_only,verified,SC045551,NATWEST GROUP PLC,https://find-and-update.company-information.service.gov.uk/company/SC045551,
+E06,number_only,verified,SC090312,NATWEST MARKETS PLC,https://find-and-update.company-information.service.gov.uk/company/SC090312,
+E07,number_only,verified,SC095237,TSB BANK PLC,https://find-and-update.company-information.service.gov.uk/company/SC095237,
+E08,number_only,verified,01624297,MICROSOFT LIMITED,https://find-and-update.company-information.service.gov.uk/company/01624297,
+E09,number_only,verified,04031152,NATIONAL GRID PLC,https://find-and-update.company-information.service.gov.uk/company/04031152,
+E10,number_only,verified,00002065,LLOYDS BANK PLC,https://find-and-update.company-information.service.gov.uk/company/00002065,
+E11,number_only,verified,SC327000,BANK OF SCOTLAND PLC,https://find-and-update.company-information.service.gov.uk/company/SC327000,
+E12,number_only,verified,00102498,BP P.L.C.,https://find-and-update.company-information.service.gov.uk/company/00102498,
+A01,ambiguous_brand,abstain,,,https://find-and-update.company-information.service.gov.uk/company/00445790,https://find-and-update.company-information.service.gov.uk/company/00519500
+A02,ambiguous_brand,abstain,,,https://find-and-update.company-information.service.gov.uk/company/00048839,https://find-and-update.company-information.service.gov.uk/company/01026167
+A03,ambiguous_brand,abstain,,,https://find-and-update.company-information.service.gov.uk/company/SC045551,https://find-and-update.company-information.service.gov.uk/company/SC090312
+X01,constructed_mismatch,flag_mismatch,,,https://find-and-update.company-information.service.gov.uk/company/00445790,https://find-and-update.company-information.service.gov.uk/company/00519500
+X02,constructed_mismatch,flag_mismatch,,,https://find-and-update.company-information.service.gov.uk/company/01026167,https://find-and-update.company-information.service.gov.uk/company/00048839
+X03,constructed_mismatch,flag_mismatch,,,https://find-and-update.company-information.service.gov.uk/company/SC045551,https://find-and-update.company-information.service.gov.uk/company/SC090312
+X04,constructed_mismatch,flag_mismatch,,,https://find-and-update.company-information.service.gov.uk/company/01624297,https://find-and-update.company-information.service.gov.uk/company/00002065
+X05,constructed_mismatch,flag_mismatch,,,https://find-and-update.company-information.service.gov.uk/company/04031152,https://find-and-update.company-information.service.gov.uk/company/00102498
+X06,constructed_mismatch,flag_mismatch,,,https://find-and-update.company-information.service.gov.uk/company/SC327000,https://find-and-update.company-information.service.gov.uk/company/SC095237

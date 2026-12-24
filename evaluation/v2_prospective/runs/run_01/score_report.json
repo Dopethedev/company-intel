@@ -1,0 +1,1008 @@
+{
+  "baselines": {},
+  "manifest_used": "evaluation/v2_prospective/runs/run_01/pred.manifest.json",
+  "mode": "intel_bundle_dual",
+  "csv_jsonl_parity": true,
+  "bundle_verdict": {
+    "ok": true,
+    "schema_ok": true,
+    "file_integrity_ok": true,
+    "joins_ok": true,
+    "parity_ok": true,
+    "parsed_outcomes_equal": true,
+    "held_out_eligible": true,
+    "sample_size_meets_v1_target": false,
+    "release_ready": false,
+    "failure_reasons": [],
+    "release_blocking_reasons": [
+      "sample size below v1.0.0 target (resolvable=75/150, non_resolvable=10/50)",
+      "resolvable auto coverage 0.333333 below >= 0.80 target"
+    ]
+  },
+  "system": {
+    "eligible_for_release_metrics": true,
+    "ineligibility_reasons": [],
+    "diagnostics": [],
+    "counts": {
+      "total_labels": 85,
+      "checked_labels_scored": 85,
+      "provisional_or_disputed_excluded": 0,
+      "unique_corporate_families": 35,
+      "gold_resolvable": 75,
+      "gold_ambiguous": 10,
+      "gold_conflict": 0,
+      "gold_out_of_scope": 0,
+      "tp_auto": 25,
+      "fp_auto_wrong_entity": 0,
+      "fp_auto_non_resolvable": 0,
+      "all_auto_accepts": 25,
+      "conflict_auto_merges": 0,
+      "manual_selected_excluded_from_auto": 0,
+      "abstained": 60,
+      "missing_predictions": 0,
+      "unknown_identity_states": 0,
+      "duplicate_predictions": 0,
+      "extra_predictions": 0,
+      "malformed_predictions": 0
+    },
+    "metrics": {
+      "auto_precision": 1.0,
+      "auto_precision_ci95": {
+        "lower": 0.866808,
+        "upper": 1.0,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "resolvable_auto_coverage": 0.333333,
+      "resolvable_auto_coverage_ci95": {
+        "lower": 0.237082,
+        "upper": 0.445826,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "abstain_rate": 0.705882
+    },
+    "by_input_class": {
+      "brand_only": {
+        "total": 25,
+        "abstained": 25,
+        "auto_precision": null
+      },
+      "exact_id": {
+        "total": 25,
+        "auto_accept": 25,
+        "tp_auto": 25,
+        "auto_precision": 1.0
+      },
+      "name_only": {
+        "total": 35,
+        "abstained": 35,
+        "auto_precision": null
+      }
+    },
+    "join_issues": {
+      "missing_case_ids": [],
+      "duplicate_case_ids": [],
+      "extra_case_ids": [],
+      "malformed_lines": []
+    },
+    "details": [
+      {
+        "case_id": "V2-E01",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N01",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B01",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E02",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N02",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B02",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E03",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N03",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B03",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E04",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N04",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B04",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E05",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N05",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B05",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E06",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N06",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B06",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E07",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N07",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B07",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E08",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N08",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B08",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E09",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N09",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B09",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E10",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N10",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B10",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E11",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N11",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B11",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E12",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N12",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B12",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E13",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N13",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B13",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E14",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N14",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B14",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E15",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N15",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B15",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E16",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N16",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B16",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E17",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N17",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B17",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E18",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N18",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B18",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E19",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N19",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B19",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E20",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N20",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B20",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E21",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N21",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B21",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E22",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N22",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B22",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E23",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N23",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B23",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E24",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N24",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B24",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E25",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N25",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B25",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A01",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A02",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A03",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A04",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A05",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A06",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A07",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A08",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A09",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A10",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      }
+    ]
+  },
+  "system_jsonl": {
+    "eligible_for_release_metrics": true,
+    "ineligibility_reasons": [],
+    "diagnostics": [],
+    "counts": {
+      "total_labels": 85,
+      "checked_labels_scored": 85,
+      "provisional_or_disputed_excluded": 0,
+      "unique_corporate_families": 35,
+      "gold_resolvable": 75,
+      "gold_ambiguous": 10,
+      "gold_conflict": 0,
+      "gold_out_of_scope": 0,
+      "tp_auto": 25,
+      "fp_auto_wrong_entity": 0,
+      "fp_auto_non_resolvable": 0,
+      "all_auto_accepts": 25,
+      "conflict_auto_merges": 0,
+      "manual_selected_excluded_from_auto": 0,
+      "abstained": 60,
+      "missing_predictions": 0,
+      "unknown_identity_states": 0,
+      "duplicate_predictions": 0,
+      "extra_predictions": 0,
+      "malformed_predictions": 0
+    },
+    "metrics": {
+      "auto_precision": 1.0,
+      "auto_precision_ci95": {
+        "lower": 0.866808,
+        "upper": 1.0,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "resolvable_auto_coverage": 0.333333,
+      "resolvable_auto_coverage_ci95": {
+        "lower": 0.237082,
+        "upper": 0.445826,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "abstain_rate": 0.705882
+    },
+    "by_input_class": {
+      "brand_only": {
+        "total": 25,
+        "abstained": 25,
+        "auto_precision": null
+      },
+      "exact_id": {
+        "total": 25,
+        "auto_accept": 25,
+        "tp_auto": 25,
+        "auto_precision": 1.0
+      },
+      "name_only": {
+        "total": 35,
+        "abstained": 35,
+        "auto_precision": null
+      }
+    },
+    "join_issues": {
+      "missing_case_ids": [],
+      "duplicate_case_ids": [],
+      "extra_case_ids": [],
+      "malformed_lines": []
+    },
+    "details": [
+      {
+        "case_id": "V2-E01",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N01",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B01",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E02",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N02",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B02",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E03",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N03",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B03",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E04",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N04",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B04",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E05",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N05",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B05",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E06",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N06",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B06",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E07",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N07",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B07",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E08",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N08",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B08",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E09",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N09",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B09",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E10",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N10",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B10",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E11",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N11",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B11",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E12",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N12",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B12",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E13",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N13",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B13",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E14",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N14",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B14",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E15",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N15",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B15",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E16",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N16",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B16",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E17",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N17",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B17",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E18",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N18",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B18",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E19",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N19",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B19",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E20",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N20",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B20",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E21",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N21",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B21",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E22",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N22",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B22",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E23",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N23",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B23",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E24",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N24",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B24",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-E25",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V2-N25",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-B25",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A01",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A02",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A03",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A04",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A05",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A06",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A07",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A08",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A09",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V2-A10",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      }
+    ]
+  }
+}

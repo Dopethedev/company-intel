@@ -1,0 +1,11 @@
+binary sha256 98b8abe2953c52ae7974693299e17a189c6cd777e8730467e5a76d65cccf3ba3 rows 10000
+source_DB_bytes 267792384
+runs-diff ms 1115.8 sampled_VmHWM_MiB 12.23
+field_updated 9999 identity_changed 1 critical_last_row_in_preview False
+pack-many-old ms 4176.2 sampled_VmHWM_MiB 10.32
+verify-many-old ms 1978.7 sampled_VmHWM_MiB 10.11
+many-old loose_bytes 132770161 zip_bytes 1320780
+pack-many-new ms 4746.0 sampled_VmHWM_MiB 36.81
+verify-many-new ms 1893.0 sampled_VmHWM_MiB 36.81
+many-new loose_bytes 132850103 zip_bytes 1331544
+recipient_DB_absent True

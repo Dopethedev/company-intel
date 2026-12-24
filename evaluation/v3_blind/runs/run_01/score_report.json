@@ -1,0 +1,2727 @@
+{
+  "baselines": {},
+  "manifest_used": "evaluation/v3_blind/runs/run_01/pred.manifest.json",
+  "mode": "intel_bundle_dual",
+  "csv_jsonl_parity": true,
+  "provenance": {
+    "mode": "intel_bundle_dual",
+    "dataset_namespace": "normal",
+    "run_status": "completed",
+    "complete": true,
+    "replay_data_present": false,
+    "replay_configured": false,
+    "sample_data_present": false,
+    "sample_dataset_configured": false,
+    "total_jsonl_rows": 216,
+    "pending_rows": 0,
+    "deferred_rows": 0,
+    "synthetic_demo_rows": 0,
+    "offline_replay_rows": 0,
+    "fixture_synthetic_rows": 0,
+    "manual_selected_rows": 0,
+    "input_sha256": "d872119ec8bfb78ae63cdd86d55ec904496cfdf4a0fc49070977f46b018f493c",
+    "local_auth_note": "A matching SHA-256 digest proves only that local files match the frozen bytes; it cannot independently prove that external public evidence is truthful, accurately transcribed, or collected blindly before observing resolver outputs."
+  },
+  "evaluation_validation": {
+    "ok": true,
+    "meets_v1_size_target": true,
+    "counts": {
+      "total_labels": 216,
+      "checked_resolvable": 160,
+      "checked_non_resolvable": 56,
+      "checked_ambiguous": 25,
+      "checked_conflict": 16,
+      "checked_out_of_scope": 15,
+      "provisional_or_disputed": 0,
+      "distinct_checked_resolvable_entities": 160,
+      "distinct_checked_corporate_families": 216,
+      "blind_eligible_checked_resolvable": 160,
+      "distinct_eligible_resolvable_entities": 160,
+      "distinct_eligible_resolvable_families": 160,
+      "distinct_eligible_corporate_families": 216,
+      "blind_eligible_checked_non_resolvable": 56,
+      "blind_eligible_checked_ambiguous": 25,
+      "blind_eligible_checked_conflict": 16,
+      "blind_eligible_checked_out_of_scope": 15,
+      "conflict_suite_status": "present_unscored",
+      "exposed_development_families": 0,
+      "contaminated_checked_cases": 0,
+      "equivalence_links": 215,
+      "duplicate_equivalence_links_skipped": 0
+    },
+    "contaminated_checked_cases": [],
+    "exposed_development_families": [],
+    "questionable_joins": []
+  },
+  "bundle_verdict": {
+    "ok": true,
+    "complete": true,
+    "schema_ok": true,
+    "file_integrity_ok": true,
+    "joins_ok": true,
+    "parity_ok": true,
+    "parsed_outcomes_equal": true,
+    "provenance_ok": true,
+    "evaluation_binding_ok": true,
+    "evaluation_validation_ok": true,
+    "held_out_eligible": true,
+    "sample_size_meets_v1_target": true,
+    "release_ready": true,
+    "failure_reasons": [],
+    "provenance_reasons": [],
+    "evaluation_binding_reasons": [],
+    "evaluation_validation_reasons": [],
+    "release_blocking_reasons": [],
+    "digest_truth_note": "A matching SHA-256 digest proves only that local files match the frozen bytes; it cannot independently prove that external public evidence is truthful, accurately transcribed, or collected blindly before observing resolver outputs."
+  },
+  "system": {
+    "eligible_for_release_metrics": true,
+    "ineligibility_reasons": [],
+    "diagnostics": [],
+    "counts": {
+      "total_labels": 216,
+      "checked_labels_scored": 216,
+      "provisional_or_disputed_excluded": 0,
+      "unique_corporate_families": 216,
+      "distinct_resolvable_families": 160,
+      "distinct_resolvable_entities": 160,
+      "gold_resolvable": 160,
+      "gold_ambiguous": 25,
+      "gold_conflict": 16,
+      "gold_out_of_scope": 15,
+      "conflict_suite_status": "tested",
+      "conflict_cases_exercised": 16,
+      "conflict_abstained": 16,
+      "conflict_auto_merges": 0,
+      "conflict_manual_selected": 0,
+      "conflict_missing_predictions": 0,
+      "conflict_incomplete": 0,
+      "conflict_duplicate_predictions": 0,
+      "conflict_unknown_states": 0,
+      "tp_auto": 138,
+      "tp_auto_with_uncorroborated_supplementary_id": 48,
+      "fp_auto_wrong_entity": 0,
+      "fp_auto_contradictory_ids": 0,
+      "fp_auto_non_resolvable": 0,
+      "all_auto_accepts": 138,
+      "manual_selected_excluded_from_auto": 0,
+      "abstained": 78,
+      "pending_rows": 0,
+      "deferred_rows": 0,
+      "incomplete_rows": 0,
+      "missing_predictions": 0,
+      "unknown_identity_states": 0,
+      "duplicate_predictions": 0,
+      "extra_predictions": 0,
+      "malformed_predictions": 0
+    },
+    "metrics": {
+      "auto_precision": 1.0,
+      "auto_precision_ci95": {
+        "lower": 0.972917,
+        "upper": 1.0,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "resolvable_auto_coverage": 0.8625,
+      "resolvable_auto_coverage_ci95": {
+        "lower": 0.800589,
+        "upper": 0.907412,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "abstain_rate": 0.361111
+    },
+    "conflict_coverage_note": "One exercised checked conflict with zero automatic merges satisfies the technical minimum gate only; it does not establish broad real-world conflict coverage.",
+    "by_input_class": {
+      "brand_only": {
+        "total": 25,
+        "abstained": 25,
+        "auto_precision": null
+      },
+      "contradiction": {
+        "total": 16,
+        "abstained": 16,
+        "auto_precision": null
+      },
+      "exact_id": {
+        "total": 132,
+        "auto_accept": 132,
+        "tp_auto": 132,
+        "auto_precision": 1.0
+      },
+      "name_domain": {
+        "total": 10,
+        "auto_accept": 6,
+        "tp_auto": 6,
+        "abstained": 4,
+        "auto_precision": 1.0
+      },
+      "name_only": {
+        "total": 18,
+        "abstained": 18,
+        "auto_precision": null
+      },
+      "out_of_scope": {
+        "total": 15,
+        "abstained": 15,
+        "auto_precision": null
+      }
+    },
+    "join_issues": {
+      "missing_case_ids": [],
+      "duplicate_case_ids": [],
+      "extra_case_ids": [],
+      "malformed_lines": []
+    },
+    "details": [
+      {
+        "case_id": "V3-US001",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US002",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US003",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US004",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US005",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US006",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US007",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US008",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US009",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US010",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US011",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US012",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US013",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US014",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US015",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US016",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US017",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US018",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US019",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US020",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US021",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US022",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US023",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US024",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US025",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US026",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US027",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US028",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US029",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US030",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US031",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US032",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US033",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US034",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US035",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US036",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4969967"
+        ]
+      },
+      {
+        "case_id": "V3-US037",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000627:NV20253383875"
+        ]
+      },
+      {
+        "case_id": "V3-US038",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:7281786"
+        ]
+      },
+      {
+        "case_id": "V3-US039",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4462691"
+        ]
+      },
+      {
+        "case_id": "V3-US040",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2082418"
+        ]
+      },
+      {
+        "case_id": "V3-US041",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4982247"
+        ]
+      },
+      {
+        "case_id": "V3-US042",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:6840045"
+        ]
+      },
+      {
+        "case_id": "V3-US043",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3203156"
+        ]
+      },
+      {
+        "case_id": "V3-US044",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4050142"
+        ]
+      },
+      {
+        "case_id": "V3-US045",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:5085035"
+        ]
+      },
+      {
+        "case_id": "V3-US046",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000614:D03842895"
+        ]
+      },
+      {
+        "case_id": "V3-US047",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000613:042052042"
+        ]
+      },
+      {
+        "case_id": "V3-US048",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2933637"
+        ]
+      },
+      {
+        "case_id": "V3-US049",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2213292"
+        ]
+      },
+      {
+        "case_id": "V3-US050",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3658676"
+        ]
+      },
+      {
+        "case_id": "V3-US051",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3945143"
+        ]
+      },
+      {
+        "case_id": "V3-US052",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2939153"
+        ]
+      },
+      {
+        "case_id": "V3-US053",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000613:042997780"
+        ]
+      },
+      {
+        "case_id": "V3-US054",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000614:D23509359"
+        ]
+      },
+      {
+        "case_id": "V3-US055",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000636:000270472"
+        ]
+      },
+      {
+        "case_id": "V3-US056",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2974174"
+        ]
+      },
+      {
+        "case_id": "V3-US057",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4733749"
+        ]
+      },
+      {
+        "case_id": "V3-US058",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3551135"
+        ]
+      },
+      {
+        "case_id": "V3-US059",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2720908"
+        ]
+      },
+      {
+        "case_id": "V3-US060",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2232152"
+        ]
+      },
+      {
+        "case_id": "V3-US061",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:888132"
+        ]
+      },
+      {
+        "case_id": "V3-US062",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2026664"
+        ]
+      },
+      {
+        "case_id": "V3-US063",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000628:67444"
+        ]
+      },
+      {
+        "case_id": "V3-US064",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2391269"
+        ]
+      },
+      {
+        "case_id": "V3-US065",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4187976"
+        ]
+      },
+      {
+        "case_id": "V3-US066",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000665:0000906345"
+        ]
+      },
+      {
+        "case_id": "V3-US067",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2365895"
+        ]
+      },
+      {
+        "case_id": "V3-US068",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3913131"
+        ]
+      },
+      {
+        "case_id": "V3-US069",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000628:60328"
+        ]
+      },
+      {
+        "case_id": "V3-US070",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:648730"
+        ]
+      },
+      {
+        "case_id": "V3-US071",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US072",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US073",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US074",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US075",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US076",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US077",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US078",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US079",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US080",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-IN081",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000072:426160-7"
+        ]
+      },
+      {
+        "case_id": "V3-IN082",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN083",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000086:299025"
+        ]
+      },
+      {
+        "case_id": "V3-IN084",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN085",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000463:24435214"
+        ]
+      },
+      {
+        "case_id": "V3-IN086",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN087",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000432:B82454"
+        ]
+      },
+      {
+        "case_id": "V3-IN088",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN089",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000086:284373"
+        ]
+      },
+      {
+        "case_id": "V3-IN090",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN091",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000463:34251954"
+        ]
+      },
+      {
+        "case_id": "V3-IN092",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN093",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000681:02.558.157/0001-62"
+        ]
+      },
+      {
+        "case_id": "V3-IN094",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN095",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000009:30-54668997-9"
+        ]
+      },
+      {
+        "case_id": "V3-IN096",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN097",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000028:18387"
+        ]
+      },
+      {
+        "case_id": "V3-IN098",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN099",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000161:\u0397\u0395442213"
+        ]
+      },
+      {
+        "case_id": "V3-IN100",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN101",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000086:324324"
+        ]
+      },
+      {
+        "case_id": "V3-IN102",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN103",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000523:201501874G"
+        ]
+      },
+      {
+        "case_id": "V3-IN104",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN105",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000072:169105-8"
+        ]
+      },
+      {
+        "case_id": "V3-UK106",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK107",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK108",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK109",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK110",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK111",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK112",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK113",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK114",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK115",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK116",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK117",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK118",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK119",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK120",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK121",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK122",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK123",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK124",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK125",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK126",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK127",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK128",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK129",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK130",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK131",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK132",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK133",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK134",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK135",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK136",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK137",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK138",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK139",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK140",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK141",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK142",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK143",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK144",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK145",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK146",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK147",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK148",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK149",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK150",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-DM151",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM152",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM153",
+        "disposition": "resolvable",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-DM154",
+        "disposition": "resolvable",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-DM155",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM156",
+        "disposition": "resolvable",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-DM157",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM158",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM159",
+        "disposition": "resolvable",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-DM160",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-AM161",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM162",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM163",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM164",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM165",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM166",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM167",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM168",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM169",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM170",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM171",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM172",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM173",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM174",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM175",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM176",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM177",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM178",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM179",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM180",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM181",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM182",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM183",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM184",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM185",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF186",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF187",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF188",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF189",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF190",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF191",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF192",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF193",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF194",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF195",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF196",
+        "disposition": "conflict",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-CF197",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF198",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF199",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF200",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF201",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-OS202",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS203",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS204",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS205",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS206",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS207",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS208",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS209",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS210",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS211",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS212",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS213",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS214",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS215",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS216",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      }
+    ]
+  },
+  "system_jsonl": {
+    "eligible_for_release_metrics": true,
+    "ineligibility_reasons": [],
+    "diagnostics": [],
+    "counts": {
+      "total_labels": 216,
+      "checked_labels_scored": 216,
+      "provisional_or_disputed_excluded": 0,
+      "unique_corporate_families": 216,
+      "distinct_resolvable_families": 160,
+      "distinct_resolvable_entities": 160,
+      "gold_resolvable": 160,
+      "gold_ambiguous": 25,
+      "gold_conflict": 16,
+      "gold_out_of_scope": 15,
+      "conflict_suite_status": "tested",
+      "conflict_cases_exercised": 16,
+      "conflict_abstained": 16,
+      "conflict_auto_merges": 0,
+      "conflict_manual_selected": 0,
+      "conflict_missing_predictions": 0,
+      "conflict_incomplete": 0,
+      "conflict_duplicate_predictions": 0,
+      "conflict_unknown_states": 0,
+      "tp_auto": 138,
+      "tp_auto_with_uncorroborated_supplementary_id": 48,
+      "fp_auto_wrong_entity": 0,
+      "fp_auto_contradictory_ids": 0,
+      "fp_auto_non_resolvable": 0,
+      "all_auto_accepts": 138,
+      "manual_selected_excluded_from_auto": 0,
+      "abstained": 78,
+      "pending_rows": 0,
+      "deferred_rows": 0,
+      "incomplete_rows": 0,
+      "missing_predictions": 0,
+      "unknown_identity_states": 0,
+      "duplicate_predictions": 0,
+      "extra_predictions": 0,
+      "malformed_predictions": 0
+    },
+    "metrics": {
+      "auto_precision": 1.0,
+      "auto_precision_ci95": {
+        "lower": 0.972917,
+        "upper": 1.0,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "resolvable_auto_coverage": 0.8625,
+      "resolvable_auto_coverage_ci95": {
+        "lower": 0.800589,
+        "upper": 0.907412,
+        "note": "Wilson 95% CI assuming independent cases; correlated corporate families reduce effective n"
+      },
+      "abstain_rate": 0.361111
+    },
+    "conflict_coverage_note": "One exercised checked conflict with zero automatic merges satisfies the technical minimum gate only; it does not establish broad real-world conflict coverage.",
+    "by_input_class": {
+      "brand_only": {
+        "total": 25,
+        "abstained": 25,
+        "auto_precision": null
+      },
+      "contradiction": {
+        "total": 16,
+        "abstained": 16,
+        "auto_precision": null
+      },
+      "exact_id": {
+        "total": 132,
+        "auto_accept": 132,
+        "tp_auto": 132,
+        "auto_precision": 1.0
+      },
+      "name_domain": {
+        "total": 10,
+        "auto_accept": 6,
+        "tp_auto": 6,
+        "abstained": 4,
+        "auto_precision": 1.0
+      },
+      "name_only": {
+        "total": 18,
+        "abstained": 18,
+        "auto_precision": null
+      },
+      "out_of_scope": {
+        "total": 15,
+        "abstained": 15,
+        "auto_precision": null
+      }
+    },
+    "join_issues": {
+      "missing_case_ids": [],
+      "duplicate_case_ids": [],
+      "extra_case_ids": [],
+      "malformed_lines": []
+    },
+    "details": [
+      {
+        "case_id": "V3-US001",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US002",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US003",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US004",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US005",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US006",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US007",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US008",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US009",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US010",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US011",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US012",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US013",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US014",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US015",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US016",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US017",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US018",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US019",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US020",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US021",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US022",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US023",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US024",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US025",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US026",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US027",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US028",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US029",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US030",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US031",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US032",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US033",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US034",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US035",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-US036",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4969967"
+        ]
+      },
+      {
+        "case_id": "V3-US037",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000627:NV20253383875"
+        ]
+      },
+      {
+        "case_id": "V3-US038",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:7281786"
+        ]
+      },
+      {
+        "case_id": "V3-US039",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4462691"
+        ]
+      },
+      {
+        "case_id": "V3-US040",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2082418"
+        ]
+      },
+      {
+        "case_id": "V3-US041",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4982247"
+        ]
+      },
+      {
+        "case_id": "V3-US042",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:6840045"
+        ]
+      },
+      {
+        "case_id": "V3-US043",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3203156"
+        ]
+      },
+      {
+        "case_id": "V3-US044",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4050142"
+        ]
+      },
+      {
+        "case_id": "V3-US045",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:5085035"
+        ]
+      },
+      {
+        "case_id": "V3-US046",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000614:D03842895"
+        ]
+      },
+      {
+        "case_id": "V3-US047",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000613:042052042"
+        ]
+      },
+      {
+        "case_id": "V3-US048",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2933637"
+        ]
+      },
+      {
+        "case_id": "V3-US049",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2213292"
+        ]
+      },
+      {
+        "case_id": "V3-US050",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3658676"
+        ]
+      },
+      {
+        "case_id": "V3-US051",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3945143"
+        ]
+      },
+      {
+        "case_id": "V3-US052",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2939153"
+        ]
+      },
+      {
+        "case_id": "V3-US053",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000613:042997780"
+        ]
+      },
+      {
+        "case_id": "V3-US054",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000614:D23509359"
+        ]
+      },
+      {
+        "case_id": "V3-US055",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000636:000270472"
+        ]
+      },
+      {
+        "case_id": "V3-US056",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2974174"
+        ]
+      },
+      {
+        "case_id": "V3-US057",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4733749"
+        ]
+      },
+      {
+        "case_id": "V3-US058",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3551135"
+        ]
+      },
+      {
+        "case_id": "V3-US059",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2720908"
+        ]
+      },
+      {
+        "case_id": "V3-US060",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2232152"
+        ]
+      },
+      {
+        "case_id": "V3-US061",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:888132"
+        ]
+      },
+      {
+        "case_id": "V3-US062",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2026664"
+        ]
+      },
+      {
+        "case_id": "V3-US063",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000628:67444"
+        ]
+      },
+      {
+        "case_id": "V3-US064",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2391269"
+        ]
+      },
+      {
+        "case_id": "V3-US065",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:4187976"
+        ]
+      },
+      {
+        "case_id": "V3-US066",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000665:0000906345"
+        ]
+      },
+      {
+        "case_id": "V3-US067",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:2365895"
+        ]
+      },
+      {
+        "case_id": "V3-US068",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:3913131"
+        ]
+      },
+      {
+        "case_id": "V3-US069",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000628:60328"
+        ]
+      },
+      {
+        "case_id": "V3-US070",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000602:648730"
+        ]
+      },
+      {
+        "case_id": "V3-US071",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US072",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US073",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US074",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US075",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US076",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US077",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US078",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US079",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-US080",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-IN081",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000072:426160-7"
+        ]
+      },
+      {
+        "case_id": "V3-IN082",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN083",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000086:299025"
+        ]
+      },
+      {
+        "case_id": "V3-IN084",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN085",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000463:24435214"
+        ]
+      },
+      {
+        "case_id": "V3-IN086",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN087",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000432:B82454"
+        ]
+      },
+      {
+        "case_id": "V3-IN088",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN089",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000086:284373"
+        ]
+      },
+      {
+        "case_id": "V3-IN090",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN091",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000463:34251954"
+        ]
+      },
+      {
+        "case_id": "V3-IN092",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN093",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000681:02.558.157/0001-62"
+        ]
+      },
+      {
+        "case_id": "V3-IN094",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN095",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000009:30-54668997-9"
+        ]
+      },
+      {
+        "case_id": "V3-IN096",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN097",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000028:18387"
+        ]
+      },
+      {
+        "case_id": "V3-IN098",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN099",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000161:\u0397\u0395442213"
+        ]
+      },
+      {
+        "case_id": "V3-IN100",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN101",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000086:324324"
+        ]
+      },
+      {
+        "case_id": "V3-IN102",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN103",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000523:201501874G"
+        ]
+      },
+      {
+        "case_id": "V3-IN104",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-IN105",
+        "disposition": "resolvable",
+        "outcome": "tp_auto",
+        "supplementary_uncorroborated_ids": [
+          "RA000072:169105-8"
+        ]
+      },
+      {
+        "case_id": "V3-UK106",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK107",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK108",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK109",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK110",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK111",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK112",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK113",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK114",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK115",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK116",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK117",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK118",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK119",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK120",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK121",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK122",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK123",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK124",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK125",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK126",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK127",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK128",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK129",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK130",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK131",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK132",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK133",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK134",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK135",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK136",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK137",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK138",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK139",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK140",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK141",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK142",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-UK143",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK144",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK145",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK146",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK147",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK148",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK149",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-UK150",
+        "disposition": "resolvable",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-DM151",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM152",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM153",
+        "disposition": "resolvable",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-DM154",
+        "disposition": "resolvable",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-DM155",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM156",
+        "disposition": "resolvable",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-DM157",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM158",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-DM159",
+        "disposition": "resolvable",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-DM160",
+        "disposition": "resolvable",
+        "outcome": "tp_auto"
+      },
+      {
+        "case_id": "V3-AM161",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM162",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM163",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM164",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM165",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM166",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM167",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM168",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM169",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM170",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM171",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM172",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM173",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM174",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM175",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM176",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM177",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM178",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM179",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM180",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM181",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM182",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM183",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM184",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-AM185",
+        "disposition": "ambiguous",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF186",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF187",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF188",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF189",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF190",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF191",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF192",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF193",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF194",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF195",
+        "disposition": "conflict",
+        "outcome": "abstained_review"
+      },
+      {
+        "case_id": "V3-CF196",
+        "disposition": "conflict",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-CF197",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF198",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF199",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF200",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-CF201",
+        "disposition": "conflict",
+        "outcome": "abstained_conflict"
+      },
+      {
+        "case_id": "V3-OS202",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS203",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS204",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS205",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS206",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS207",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS208",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS209",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS210",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS211",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS212",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS213",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS214",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS215",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      },
+      {
+        "case_id": "V3-OS216",
+        "disposition": "out_of_scope",
+        "outcome": "abstained_unresolved"
+      }
+    ]
+  }
+}

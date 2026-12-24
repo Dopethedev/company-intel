@@ -1,0 +1,39 @@
+release sha256 a5e4fba4da825968e80e0c731e80c28da4a2b080afd377ae029ecb68e2f8c662
+PASS  sec-valid-control
+PASS  sec-numeric-equivalent
+UNMET sec-wrong                        state=verified fields=['cik', 'exchanges', 'filer_name', 'latest_filing', 'sic', 'tickers', 'website']
+UNMET wrong-issuer-timeline            state=verified events=1
+UNMET wrong-issuer-csv                 state=verified
+UNMET sec-absent                       state=verified fields=['cik', 'exchanges', 'filer_name', 'latest_filing', 'sic', 'tickers', 'website']
+UNMET sec-invalid                      state=verified fields=['cik', 'exchanges', 'filer_name', 'latest_filing', 'sic', 'tickers', 'website']
+UNMET sec-empty                        state=verified fields=['cik']
+PASS  gleif-valid-control
+UNMET gleif-conflicting-ids            state=verified candidates=1
+PASS  gleif-wrong-resource             state=conflict candidates=1
+PASS  gleif-wrong-attribute            state=conflict candidates=1
+PASS  latest-control
+UNMET filing-reordered                 selected=2026-02-20 timeline=['2026-02-20']
+UNMET filing-bad-date                  selected=2026-02-30 timeline=['2026-02-30']
+UNMET filing-amended                   selected=2026-02-20 timeline=['2026-02-20']
+UNMET synthetic-timeline-origin        keys=['run_id', 'row_id', 'row_key', 'subject_id', 'events', 'note']
+UNMET uk-incorporation-iso             ['19/09/2019']
+UNMET uk-incorporation-type            ['regulatory_filing']
+PASS  two-jobs-control
+PASS  genuine-zero                     count=0 history=compared removed=2 alerts=['observed_jobs_changed']
+PASS  title-change                     count=2 history=compared removed=0 alerts=[]
+PASS  board-truncated-total            count=None history=insufficient_evidence removed=0 alerts=[]
+PASS  board-truncated-history          count=None history=insufficient_evidence removed=0 alerts=[]
+PASS  board-truncated-watch            count=None history=insufficient_evidence removed=0 alerts=[]
+UNMET board-missing-total              count=0 history=compared removed=2 alerts=['observed_jobs_changed']
+UNMET board-missing-history            count=0 history=compared removed=2 alerts=['observed_jobs_changed']
+UNMET board-missing-watch              count=0 history=compared removed=2 alerts=['observed_jobs_changed']
+UNMET board-mixed-total                count=1 history=compared removed=1 alerts=['observed_jobs_changed']
+UNMET board-mixed-history              count=1 history=compared removed=1 alerts=['observed_jobs_changed']
+UNMET board-mixed-watch                count=1 history=compared removed=1 alerts=['observed_jobs_changed']
+UNMET board-blank-total                count=2 history=compared removed=1 alerts=[]
+UNMET board-blank-history              count=2 history=compared removed=1 alerts=[]
+UNMET board-blank-watch                count=2 history=compared removed=1 alerts=[]
+UNMET board-clash-total                count=1 history=compared removed=1 alerts=['observed_jobs_changed']
+UNMET board-clash-history              count=1 history=compared removed=1 alerts=['observed_jobs_changed']
+UNMET board-clash-watch                count=1 history=compared removed=1 alerts=['observed_jobs_changed']
+Passed 12 Unmet 25

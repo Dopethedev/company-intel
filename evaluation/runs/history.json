@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "updated_on": "2026-12-23",
+  "note": "Versioned provenance record separating historical runs, development-inspected cases, and future blind evaluations. Original evaluation/manifest.json and the four frozen CSV files are preserved byte-for-byte.",
+  "development_inspected_cases": [
+    "HE-X02",
+    "HE-X03",
+    "HE-X04"
+  ],
+  "development_inspected_reason": "Constructed contradiction rows HE-X02..X04 exposed a cross-jurisdiction secondary-ID omission in src/resolver.rs (fixed and regression-tested on 2026-12-23). All six participating corporate families (Unilever, Siemens, ASML, Nestle, Toyota, Ryanair) are therefore reclassified as development-inspected and excluded from future blind claims.",
+  "runs": [
+    {
+      "run_label": "historical_2026_12_23_gleif_checked_26",
+      "date": "2026-12-23",
+      "split": "checked_resolvable_uk_13_families_pre_fix",
+      "dataset_manifest": "evaluation/manifest.json",
+      "source_revision_note": "Predated src/resolver.rs cross-jurisdiction secondary-ID fix and src/normalize.rs register-scope centralization.",
+      "binary_sha256": null,
+      "original_predictions_retained": false,
+      "original_predictions_note": "Temporary output directory (/tmp/intel-blind-eval-bHOloc) was removed after the previous session report. Original candidate-ranking traces and prediction artifact digests are unavailable; NOT reconstructed from today's binary.",
+      "reported_outcomes": {
+        "queries_run": 26,
+        "exact_id_tp_auto": 13,
+        "name_only_auto_accepted": 0,
+        "name_only_abstained_review": 13,
+        "live_requests": 54,
+        "errors": 0
+      },
+      "contamination_notes": "Unilever (HE-R03, HE-N03) was subsequently involved in HE-X02 inspection; remaining 12 UK families (24 queries) were not used to tune resolver thresholds. No checked ambiguous, conflict, or out-of-scope cases exist in this ledger."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+/target/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.intel-data/
+results*.csv
+*.evidence.jsonl
+*.manifest.json
+!evaluation/**/pred.evidence.jsonl
+!evaluation/**/pred.manifest.json
+review*.csv
+decisions*.csv
+.env
+*.tmp

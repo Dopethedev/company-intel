@@ -1,0 +1,45 @@
+pilot passed, verify: True
+RA000587 SC045551 [] verified exact_authoritative_id
+RA000585 SC045551 [] conflict register_scope_mismatch
+CH 00445790 [] unresolved ambiguous_register_scope
+GB 00445790 ['--lei', 'INVALID'] review malformed_supplied_identifier
+GB 00445790 ['--cik', 'nope'] review malformed_supplied_identifier
+saved v2 verify: True
+v2 rc 0 {'ok': True, 'parity_ok': True, 'held_out_eligible': False, 'release_ready': False} 0.333333
+rank {'total_checked': 85, 'missing_evidence_record': 0, 'resolvable_total': 75, 'retrieved': 75, 'retrieval_failures': 0, 'unique_rank1': 73, 'tied_with_expected_at_top': 1, 'tied_leaders': 10, 'top3': 75, 'ranking_errors': 1, 'correct_rank1_withheld': 48, 'auto_accepted': 25, 'auto_correct': 25, 'auto_incorrect': 0, 'abstained': 60, 'manual_selected': 0}
+same saved counts True True
+source vs aggregate Counter({('ok', 'complete', 1): 45, ('partial', 'unavailable', 10): 21, ('ok', 'complete', 3): 7, ('ok', 'complete', 2): 7, ('ok', 'complete', 4): 2, ('ok', 'complete', 5): 2, ('ok', 'complete', 7): 1})
+tampered companion, dual rc 3 {'ok': False, 'parity_ok': True, 'held_out_eligible': False, 'release_ready': False} 0.333333
+tampered companion, single rc 0 {'ok': True, 'parity_ok': None, 'held_out_eligible': True, 'release_ready': False} 0.333333
+SYNTHETIC STANDALONE ONLY rc 0 {'ok': True, 'parity_ok': None, 'held_out_eligible': True, 'release_ready': True} 1.0
+good verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('GB', '00445790'), ('LEI', '549300DEMO0000000001')]
+explicit-board verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd'} [('user_supplied', False)] [('GB', '00445790'), ('LEI', '549300DEMO0000000001')]
+no-id unresolved no_candidates [] {} [('first_party_site', False)] []
+script-only verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('LEI', '549300DEMO0000000001')]
+hidden-only verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('LEI', '549300DEMO0000000001')]
+supplier verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('LEI', '549300DEMO0000000001')]
+different-name verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('GB', '00445790'), ('LEI', '549300DEMO0000000001')]
+different-operator verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 80)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('LEI', '549300DEMO0000000001')]
+two-entities review ambiguous_candidates_need_review [('Meridian Cloud Systems Ltd', 100), ('SYNTHETIC ACME HOLDINGS INC', 100)] {} [('user_supplied', False)] [('GB', '00445790'), ('LEI', '549300DEMO0000000001'), ('US-SEC', '0000999001')]
+id-single-operator verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 80)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('LEI', '549300DEMO0000000001')]
+bad-numbers verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd', 'open_postings': 2} [('first_party_site', True)] [('GB', '00987654'), ('LEI', '549300DEMO0000000001')]
+two-numbers unresolved no_candidates [] {} [('first_party_site', False)] [('GB', '00445790'), ('GB', '00987654')]
+unrelated-board verified site_legal_notice_corroborated [('Meridian Cloud Systems Ltd', 100)] {'legal_name': 'Meridian Cloud Systems Ltd'} [('user_supplied', False)] [('GB', '00445790'), ('LEI', '549300DEMO0000000001')]
+operator-no-country review insufficient_corroboration_single_candidate [('Meridian Cloud Systems Ltd', 62)] {} [('first_party_site', False)] [('LEI', '549300DEMO0000000001')]
+replay marker True
+SYNTHETIC REPLAY BUNDLE ONLY rc 0 {'ok': True, 'parity_ok': True, 'held_out_eligible': True, 'release_ready': True} 1.0
+truncated page partial unavailable 2
+Unmet target behaviors: 13
+ * tampered companion, single accepted invalid companion
+ * SYNTHETIC STANDALONE ONLY passed a strict release gate
+ * explicit-board should retain the two linked jobs
+ * script-only should withhold identity and jobs
+ * hidden-only should withhold identity and jobs
+ * supplier should withhold identity and jobs
+ * different-name should withhold identity and jobs
+ * different-operator should withhold identity and jobs
+ * bad-numbers should withhold identity and jobs
+ * operator-no-country should verify the explicit operator
+ * operator-no-country should retain the two linked jobs
+ * SYNTHETIC REPLAY BUNDLE ONLY passed a strict release gate
+ * partial page should retain both candidates and report partial

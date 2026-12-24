@@ -1,0 +1,37 @@
+{
+  "alignment_provenance_version": "1",
+  "column_prefix": "ci_",
+  "completed_rows": 216,
+  "dataset_namespace": "normal",
+  "dataset_pins": {},
+  "deferred_rows": 0,
+  "envelope_version": "2.0.0",
+  "exported_at": "2026-12-24T12:22:40.961436793+00:00",
+  "files": {
+    "csv": {
+      "path": "pred.csv",
+      "sha256": "ad80ebf851184f20f986ab5f5e398b2d01c3748f90d4634f5ae2c10a617c843a"
+    },
+    "evidence_jsonl": {
+      "path": "pred.evidence.jsonl",
+      "sha256": "cd1e1cc1378542ab7cbae3e0cbe2b31a0d037dbdcc92697c465c53cbbaa4cd92"
+    }
+  },
+  "input_sha256": "d872119ec8bfb78ae63cdd86d55ec904496cfdf4a0fc49070977f46b018f493c",
+  "next_action": null,
+  "output_version": 1,
+  "pending_rows": 0,
+  "replay_configured": false,
+  "replay_data_present": false,
+  "resolver_version": "0.1.0",
+  "row_count": 216,
+  "row_id_mapping_column": "case_id",
+  "row_key_column": "ci_row_key",
+  "row_key_format": "rk1:hex-utf8",
+  "run_id": "run_23d41961103b",
+  "run_status": "completed",
+  "sample_data_present": false,
+  "sample_dataset_configured": false,
+  "schema_version": "1.0.0",
+  "spreadsheet_safe_csv": true
+}

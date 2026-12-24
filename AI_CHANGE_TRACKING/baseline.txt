@@ -1,0 +1,29 @@
+binary sha256 98b8abe2953c52ae7974693299e17a189c6cd777e8730467e5a76d65cccf3ba3
+UNMET complete-to-paused               needs_attention=2 unavailable_due_to_retrieval_failure=1 other_state_changed=1
+UNMET complete-to-paused-redaction     new_id=LEI:549300DEMO0000000001 fields=2
+UNMET paused-to-complete               needs_attention=1 field_updated=1 other_state_changed=1
+UNMET paused-to-complete-redaction     old_id=LEI:549300DEMO0000000001 fields=2
+UNMET paused-self                      unchanged=2
+PASS  clean-self
+PASS  explicit-reorder
+PASS  disjoint-assignments-alert       needs_attention=2 identity_changed=2
+UNMET generated-reorder                needs_attention=2 identity_changed=2
+UNMET duplicate-reorder                needs_attention=2 identity_changed=2
+UNMET blank-reorder                    needs_attention=2 identity_changed=2
+UNMET mapped-literals                  ["one or more row_ids appear auto-generated (e.g. 'r1', 'r2'); reordering input CSV without stable IDs can misalign diffs", "one or more row_ids carry duplicate suffixes ('__dup...'); inspect input CSV for duplicate logical IDs"]
+PASS  ordinary-review-selection        corrected_by_reviewer=1
+UNMET verified-to-selected             corrected_by_reviewer=1
+UNMET selected-to-verified             corrected_by_reviewer=1
+UNMET candidate-name                   unchanged=1
+UNMET candidate-member                 unchanged=1
+PASS  candidate-order-only             unchanged=1
+UNMET complete-to-partial              unchanged=1
+UNMET partial-to-complete              unchanged=1
+PASS  observed-zero-is-real            field_updated=1
+UNMET same-register-add-lei            needs_attention=1 identity_changed=1
+UNMET same-register-lose-lei           needs_attention=1 identity_changed=1
+PASS  true-register-change             needs_attention=1 identity_changed=1
+PASS  count-all-changes                needs_attention=1 identity_changed=1 field_updated=59
+UNMET late-critical-in-preview         last row included=False
+UNMET full-export                      exit=2
+Passed 8 Unmet 19

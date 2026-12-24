@@ -1,0 +1,7 @@
+{
+  "fields": ["cik", "name", "ticker", "exchange"],
+  "data": [
+    [999001, "SYNTHETIC ACME HOLDINGS INC", "SACME", "Nasdaq"],
+    [999002, "SYNTHETIC ORBITAL LABS CORP", "SORB", "NYSE"]
+  ]
+}

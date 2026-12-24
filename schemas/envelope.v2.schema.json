@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.company-intel/schemas/envelope.v2.schema.json",
+  "title": "Company Intel JSONL Row Envelope v2.0.0",
+  "description": "One JSONL envelope line per CSV row in identical logical order. Independent of record schema v1.0.0.",
+  "type": "object",
+  "required": [
+    "envelope_version",
+    "row_index",
+    "row_id",
+    "row_key",
+    "status",
+    "record"
+  ],
+  "properties": {
+    "envelope_version": { "type": "string", "const": "2.0.0" },
+    "row_index": { "type": "integer", "minimum": 1 },
+    "row_id": { "type": "string", "minLength": 1 },
+    "row_key": { "type": "string", "pattern": "^rk1:[0-9a-f]*$" },
+    "status": {
+      "type": "string",
+      "enum": ["done", "pending", "deferred"]
+    },
+    "record": {
+      "description": "Full canonical IntelRecord (v1.0.0) when status is 'done'; strictly null when 'pending' or 'deferred'.",
+      "type": ["object", "null"]
+    },
+    "deferred_diagnostics": {
+      "description": "Present for 'deferred' rows: pause reason, partial source reports, optional safe website_title observation, and next step.",
+      "type": ["object", "null"],
+      "properties": {
+        "pause_reason": { "type": ["string", "null"] },
+        "retrieval_state": { "type": "string", "const": "deferred" },
+        "website_title": { "type": ["string", "null"] },
+        "website_title_evidence": { "type": ["object", "null"] },
+        "sources": { "type": "array" },
+        "skipped_calls": { "type": "array", "items": { "type": "string" } },
+        "synthetic_demo": { "type": "boolean" },
+        "next_step": { "type": "string" }
+      }
+    },
+    "next_step": { "type": ["string", "null"] },
+    "row_id_source": {
+      "description": "Optional additive alignment provenance for the logical row identifier.",
+      "type": ["string", "null"],
+      "enum": ["explicit_unique", "duplicate", "blank", "generated", null]
+    }
+  }
+}

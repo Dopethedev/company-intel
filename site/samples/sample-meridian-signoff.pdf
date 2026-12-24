@@ -1,0 +1,178 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Title (Company Intel Sign-Off Brief - Meridian Cloud Systems Ltd) /Creator (Company Intel Offline Sign-Off Brief) /Producer (Company Intel 1.0.0) >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 11289 >>
+stream
+q 0.078 0.145 0.239 rg 34.00 726.00 544.00 34.00 re f Q
+BT /F2 10.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 44.00 745.00 Tm (COMPANY DUE-DILIGENCE SIGN-OFF BRIEF) Tj ET
+BT /F1 7.30 Tf 0.760 0.830 0.920 rg 1 0 0 1 44.00 733.50 Tm (LOCAL / OFFLINE DELIVERABLE  |  SOURCE-BACKED FACTS & DATES) Tj ET
+q 0.906 0.965 0.929 rg 494.00 734.00 76.00 18.00 re f Q
+BT /F2 8.20 Tf 0.082 0.435 0.239 rg 1 0 0 1 511.75 739.80 Tm (VERIFIED) Tj ET
+q 0.933 0.957 1.000 rg 0.078 0.243 0.518 RG 0.60 w 34.00 697.50 544.00 20.50 re B Q
+q 0.078 0.243 0.518 rg 34.00 697.50 3.00 20.50 re f Q
+BT /F2 8.00 Tf 0.078 0.243 0.518 rg 1 0 0 1 43.00 706.50 Tm (SYNTHETIC / REPLAY / SAMPLE DATA: Generated from local fixture or sample inputs, not live production registry records.) Tj ET
+BT /F2 14.00 Tf 0.090 0.110 0.150 rg 1 0 0 1 34.00 679.50 Tm (Meridian Cloud Systems Ltd) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 667.50 Tm (Run: run_593a1ea4f2ad | Row #1 \(ID: V-001\) | Retrieval: complete | Bundle: zip) Tj ET
+q 0.965 0.973 0.984 rg 0.840 0.870 0.910 RG 0.60 w 34.00 595.50 544.00 66.00 re B Q
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 41.00 648.50 Tm (Country / Jurisdiction) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 136.00 648.50 Tm (GB) Tj ET
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 310.00 648.50 Tm (LEI) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 404.00 648.50 Tm (549300DEMO0000000001) Tj ET
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 41.00 634.00 Tm (Company Status) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 136.00 634.00 Tm (ACTIVE) Tj ET
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 310.00 634.00 Tm (SEC CIK) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 404.00 634.00 Tm (-) Tj ET
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 41.00 619.50 Tm (Registry Number) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 136.00 619.50 Tm (RA000585:00445790) Tj ET
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 310.00 619.50 Tm (Latest Observed Date) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 404.00 619.50 Tm (2026-12-24) Tj ET
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 41.00 605.00 Tm (Supporting Sources) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 136.00 605.00 Tm (first-party-site, gleif, jobs-greenhouse) Tj ET
+BT /F2 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 310.00 605.00 Tm (Acceptance Rule) Tj ET
+BT /F1 7.90 Tf 0.090 0.110 0.150 rg 1 0 0 1 404.00 605.00 Tm (exact_authoritative_id) Tj ET
+BT /F2 9.50 Tf 0.078 0.145 0.239 rg 1 0 0 1 34.00 574.50 Tm (Decision Summary) Tj ET
+q 0.840 0.870 0.910 RG 0.75 w 34.00 571.00 m 578.00 571.00 l S Q
+BT /F1 8.30 Tf 0.090 0.110 0.150 rg 1 0 0 1 34.00 556.50 Tm (Verified 'Meridian Cloud Systems Ltd' via uncontested authoritative exact identifier match \(100/100\).) Tj ET
+BT /F2 9.50 Tf 0.078 0.145 0.239 rg 1 0 0 1 34.00 538.20 Tm (Verified Facts, Sources & Dates) Tj ET
+BT /F2 7.20 Tf 0.340 0.400 0.480 rg 1 0 0 1 543.15 538.70 Tm (11 field\(s\)) Tj ET
+q 0.840 0.870 0.910 RG 0.75 w 34.00 534.70 m 578.00 534.70 l S Q
+q 0.078 0.145 0.239 rg 34.00 512.70 544.00 16.00 re f Q
+BT /F2 7.60 Tf 1.000 1.000 1.000 rg 1 0 0 1 38.00 517.70 Tm (Field) Tj ET
+BT /F2 7.60 Tf 1.000 1.000 1.000 rg 1 0 0 1 150.00 517.70 Tm (Value) Tj ET
+BT /F2 7.60 Tf 1.000 1.000 1.000 rg 1 0 0 1 298.00 517.70 Tm (Source) Tj ET
+BT /F2 7.60 Tf 1.000 1.000 1.000 rg 1 0 0 1 378.00 517.70 Tm (Date \(Obs / Eff\)) Tj ET
+BT /F2 7.60 Tf 1.000 1.000 1.000 rg 1 0 0 1 494.00 517.70 Tm (Mode / Freshness) Tj ET
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 502.70 Tm (bic) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 502.70 Tm (MERIGB2LXXX) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 502.70 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 502.70 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 502.70 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 496.60 m 578.00 496.60 l S Q
+q 0.965 0.973 0.984 rg 34.00 480.50 544.00 16.10 re f Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 486.60 Tm (company_status) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 486.60 Tm (ACTIVE) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 486.60 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 486.60 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 486.60 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 480.50 m 578.00 480.50 l S Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 470.50 Tm (headquarters_address) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 470.50 Tm (London, GB) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 470.50 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 470.50 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 470.50 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 464.40 m 578.00 464.40 l S Q
+q 0.965 0.973 0.984 rg 34.00 448.30 544.00 16.10 re f Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 454.40 Tm (jurisdiction) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 454.40 Tm (GB) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 454.40 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 454.40 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 454.40 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 448.30 m 578.00 448.30 l S Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 438.30 Tm (legal_name) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 438.30 Tm (Meridian Cloud Systems Ltd) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 438.30 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 438.30 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 438.30 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 432.20 m 578.00 432.20 l S Q
+q 0.965 0.973 0.984 rg 34.00 416.10 544.00 16.10 re f Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 422.20 Tm (lei) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 422.20 Tm (549300DEMO0000000001) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 422.20 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 422.20 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 422.20 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 416.10 m 578.00 416.10 l S Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 406.10 Tm (lei_registration_status) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 406.10 Tm (ISSUED) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 406.10 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 406.10 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 406.10 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 400.00 m 578.00 400.00 l S Q
+q 0.965 0.973 0.984 rg 34.00 383.90 544.00 16.10 re f Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 390.00 Tm (open_postings) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 390.00 Tm (2) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 390.00 Tm (jobs-greenhouse) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 390.00 Tm (2026-12-24) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 390.00 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 383.90 m 578.00 383.90 l S Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 373.90 Tm (registered_address) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 373.90 Tm (London, GB) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 373.90 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 373.90 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 373.90 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 367.80 m 578.00 367.80 l S Q
+q 0.965 0.973 0.984 rg 34.00 351.70 544.00 16.10 re f Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 357.80 Tm (registry_id) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 357.80 Tm (RA000585:00445790) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 357.80 Tm (gleif) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 357.80 Tm (2026-12-24 \(eff 2026-12-01\)) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 357.80 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 351.70 m 578.00 351.70 l S Q
+BT /F3 7.60 Tf 0.078 0.145 0.239 rg 1 0 0 1 38.00 341.70 Tm (website_title) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 150.00 341.70 Tm (Meridian Cloud) Tj ET
+BT /F1 7.60 Tf 0.090 0.110 0.150 rg 1 0 0 1 298.00 341.70 Tm (first-party-site) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 378.00 341.70 Tm (2026-12-24) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 494.00 341.70 Tm (OfflineReplay / Fresh) Tj ET
+q 0.840 0.870 0.910 RG 0.40 w 34.00 335.60 m 578.00 335.60 l S Q
+BT /F2 9.50 Tf 0.078 0.145 0.239 rg 1 0 0 1 34.00 315.60 Tm (Alerts, Conflicts & Caveats) Tj ET
+BT /F2 7.20 Tf 0.340 0.400 0.480 rg 1 0 0 1 552.80 316.10 Tm (CLEAR) Tj ET
+q 0.840 0.870 0.910 RG 0.75 w 34.00 312.10 m 578.00 312.10 l S Q
+q 0.906 0.965 0.929 rg 0.082 0.435 0.239 RG 0.60 w 34.00 285.60 544.00 20.50 re B Q
+q 0.082 0.435 0.239 rg 34.00 285.60 3.00 20.50 re f Q
+BT /F2 8.00 Tf 0.082 0.435 0.239 rg 1 0 0 1 43.00 294.60 Tm (No conflicts detected: No field conflicts, withheld fields, or stale-cache warnings were observed for this row.) Tj ET
+BT /F2 9.50 Tf 0.078 0.145 0.239 rg 1 0 0 1 34.00 264.60 Tm (Website Observations) Tj ET
+BT /F2 7.20 Tf 0.340 0.400 0.480 rg 1 0 0 1 433.50 265.10 Tm (WEBSITE ONLY \227 NOT LEGAL IDENTITY) Tj ET
+q 0.840 0.870 0.910 RG 0.75 w 34.00 261.10 m 578.00 261.10 l S Q
+BT /F1 7.80 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 246.60 Tm (Title: Meridian Cloud | URL: https://meridian-cloud.example/ | Extracted notice IDs: GB:00445790 \(legal_imprint\), LEI:549300DEMO0000000001) Tj ET
+BT /F1 7.80 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 236.40 Tm (\(legal_imprint\)) Tj ET
+q 0.965 0.973 0.984 rg 0.078 0.145 0.239 RG 0.75 w 34.00 173.70 544.00 52.00 re B Q
+BT /F2 8.20 Tf 0.078 0.145 0.239 rg 1 0 0 1 42.00 211.70 Tm (COMPLIANCE / PROCUREMENT SIGN-OFF) Tj ET
+BT /F1 7.80 Tf 0.090 0.110 0.150 rg 1 0 0 1 42.00 196.70 Tm (Reviewed by: __________________________    Decision:  [ ] Approved   [ ] Hold   [ ] Reject    Date: ______________) Tj ET
+BT /F1 7.80 Tf 0.090 0.110 0.150 rg 1 0 0 1 42.00 182.70 Tm (Notes: _____________________________________________________________________________________________________) Tj ET
+q 0.840 0.870 0.910 RG 0.6 w 34.00 36.00 m 578.00 36.00 l S Q
+BT /F1 6.80 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 26.00 Tm (Canonical key: rk1:562d303031  |  Generated locally offline by Company Intel \(no vendor list uploaded\)) Tj ET
+BT /F2 6.80 Tf 0.340 0.400 0.480 rg 1 0 0 1 541.69 26.00 Tm (Page 1 of 1) Tj ET
+BT /F4 6.50 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 17.00 Tm (Bundle integrity verifies internal hash consistency only; does not independently authenticate external source truth.) Tj ET
+
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000415 00000 n 
+0000000520 00000 n 
+0000000688 00000 n 
+0000000844 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R /Info 7 0 R >>
+startxref
+12186
+%%EOF

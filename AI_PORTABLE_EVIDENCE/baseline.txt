@@ -1,0 +1,34 @@
+binary 4c8852ee1713dc157948f53fdf96864a754ca8767edf8242a2496580df1d52ed
+PASS clean 
+FAIL budget-0-rows CSV=5 JSONL=1
+FAIL budget-0-verify rc=3
+FAIL budget-0-completion 
+FAIL budget-1-rows CSV=5 JSONL=1
+FAIL budget-1-verify rc=3
+FAIL budget-1-completion 
+FAIL budget-1-replay-flag 
+FAIL deferred-explain rc=0 selected='Meridian Cloud Systems Ltd'
+FAIL deferred-summary Verified 'Meridian Cloud Systems Ltd' via uncontested auth
+FAIL paused-reexport 
+PASS resume 
+FAIL budget-6-rows CSV=5 JSONL=3
+FAIL budget-6-verify rc=3
+FAIL budget-6-completion 
+PASS budget-6-replay-flag 
+PASS budget-7-rows CSV=5 JSONL=5
+PASS budget-7-verify rc=0
+FAIL budget-7-completion 
+PASS budget-7-replay-flag 
+FAIL unfinished-not-actionable exported=1
+PASS unfinished-apply-blocked 
+PASS review-after-resume 
+FAIL mixed-sample-and-replay sample=True replay=False
+PASS stale-hash rc=3 ok=False
+FAIL wrong-jobs rc=0 ok=True
+FAIL wrong-legal-name rc=0 ok=True
+FAIL withheld-leak rc=0 ok=True
+FAIL wrong-state rc=0 ok=True
+FAIL missing-count rc=0 ok=True
+FAIL missing-record rc=0 ok=True
+PASS no-verifier-db 
+Passed 10 Unmet 22

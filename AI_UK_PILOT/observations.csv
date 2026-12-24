@@ -1,0 +1,22 @@
+row_id,actual_state,selected_name,selected_registry_id,decision_rule,candidate_count,check
+E01,verified,TESCO PLC,GB:00445790,exact_authoritative_id,1,pass
+E02,verified,TESCO STORES LIMITED,GB:00519500,exact_authoritative_id,1,pass
+E03,verified,BARCLAYS PLC,GB:00048839,exact_authoritative_id,1,pass
+E04,verified,BARCLAYS BANK PLC,GB:01026167,exact_authoritative_id,1,pass
+E05,verified,NATWEST GROUP PLC,GB:SC045551,exact_authoritative_id,1,pass
+E06,verified,NATWEST MARKETS PLC,GB:SC090312,exact_authoritative_id,1,pass
+E07,verified,TSB BANK PLC,GB:SC095237,exact_authoritative_id,1,pass
+E08,verified,MICROSOFT LIMITED,GB:01624297,exact_authoritative_id,1,pass
+E09,verified,NATIONAL GRID PLC,GB:04031152,exact_authoritative_id,1,pass
+E10,verified,LLOYDS BANK PLC,GB:00002065,exact_authoritative_id,1,pass
+E11,verified,BANK OF SCOTLAND PLC,GB:SC327000,exact_authoritative_id,1,pass
+E12,verified,BP P.L.C.,GB:00102498,exact_authoritative_id,1,pass
+A01,review,,,ambiguous_candidates_need_review,2,pass
+A02,review,,,ambiguous_candidates_need_review,2,pass
+A03,review,,,ambiguous_candidates_need_review,2,pass
+X01,verified,TESCO STORES LIMITED,GB:00519500,exact_authoritative_id,1,inspect
+X02,verified,BARCLAYS PLC,GB:00048839,exact_authoritative_id,1,inspect
+X03,verified,NATWEST MARKETS PLC,GB:SC090312,exact_authoritative_id,1,inspect
+X04,verified,LLOYDS BANK PLC,GB:00002065,exact_authoritative_id,1,inspect
+X05,verified,BP P.L.C.,GB:00102498,exact_authoritative_id,1,inspect
+X06,verified,TSB BANK PLC,GB:SC095237,exact_authoritative_id,1,inspect

@@ -1,0 +1,206 @@
+name: Build Release Bundles
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset_name: company-intel-linux-x86_64
+            bin_name: intel
+          - os: macos-latest
+            asset_name: company-intel-macos-arm64
+            bin_name: intel
+          - os: windows-latest
+            asset_name: company-intel-windows-x86_64
+            bin_name: intel.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Smoke-test release binary
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, tempfile
+          from pathlib import Path
+
+          bin_path = Path("target/release") / ("intel.exe" if os.name == "nt" else "intel")
+          ver = subprocess.run([str(bin_path), "--version"], check=True, capture_output=True, text=True)
+          print("Version:", ver.stdout.strip())
+          with tempfile.TemporaryDirectory() as td:
+              out = subprocess.run(
+                  [
+                      str(bin_path),
+                      "--data-dir", td,
+                      "--format", "json",
+                      "--replay", "fixtures/demo_replay.json",
+                      "lookup", "--lei", "549300DEMO0000000001",
+                  ],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+              )
+              rec = json.loads(out.stdout)
+              assert rec["identity_state"] == "verified", rec
+              print("Smoke lookup OK:", rec["summary"])
+          PY
+
+      - name: Package OS bundle and SHA-256 checksum
+        shell: bash
+        env:
+          ASSET_NAME: ${{ matrix.asset_name }}
+          BIN_NAME: ${{ matrix.bin_name }}
+          RUNNER_OS: ${{ runner.os }}
+        run: |
+          python - <<'PY'
+          import hashlib, os, shutil, stat, tarfile, zipfile
+          from pathlib import Path
+
+          asset = os.environ["ASSET_NAME"]
+          bin_name = os.environ["BIN_NAME"]
+          runner_os = os.environ["RUNNER_OS"]
+
+          dist = Path("dist")
+          stage = dist / asset
+          if dist.exists():
+              shutil.rmtree(dist)
+          stage.mkdir(parents=True)
+
+          # Copy release binary
+          shutil.copy2(Path("target/release") / bin_name, stage / bin_name)
+
+          # Copy platform-specific zero-terminal launchers + docs + licenses
+          common_files = [
+              ("launchers/README.md", "README.md", False),
+              ("LICENSE-MIT", "LICENSE-MIT", False),
+              ("LICENSE-APACHE", "LICENSE-APACHE", False),
+          ]
+          if runner_os == "Windows":
+              os_files = [
+                  ("launchers/Start-Company-Intel.vbs", "Start-Company-Intel.vbs", False),
+                  ("launchers/Start-Company-Intel.bat", "Start-Company-Intel.bat", False),
+              ]
+          elif runner_os == "macOS":
+              os_files = [
+                  ("launchers/Start-Company-Intel.command", "Start-Company-Intel.command", True),
+                  ("launchers/Start-Company-Intel.sh", "Start-Company-Intel.sh", True),
+              ]
+          else:
+              os_files = [
+                  ("launchers/Start-Company-Intel.sh", "Start-Company-Intel.sh", True),
+                  ("launchers/install-linux-launcher.sh", "install-linux-launcher.sh", True),
+              ]
+
+          exec_names = {bin_name} if runner_os != "Windows" else set()
+          for src, dst_name, is_exec in common_files + os_files:
+              dst = stage / dst_name
+              shutil.copy2(src, dst)
+              if is_exec:
+                  exec_names.add(dst_name)
+                  if os.name != "nt":
+                      dst.chmod(0o755)
+          if os.name != "nt":
+              (stage / bin_name).chmod(0o755)
+
+          # Build deterministic ZIP preserving Unix executable permissions
+          zip_path = dist / f"{asset}.zip"
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for p in sorted(stage.rglob("*")):
+                  if p.is_file():
+                      rel = p.relative_to(dist).as_posix()
+                      zi = zipfile.ZipInfo(rel)
+                      zi.compress_type = zipfile.ZIP_DEFLATED
+                      zi.create_system = 3
+                      mode = 0o100755 if p.name in exec_names else 0o100644
+                      zi.external_attr = mode << 16
+                      zf.writestr(zi, p.read_bytes())
+
+          artifacts = [zip_path]
+
+          # Also build .tar.gz on Linux
+          if runner_os == "Linux":
+              tgz_path = dist / f"{asset}.tar.gz"
+              with tarfile.open(tgz_path, "w:gz") as tf:
+                  for p in sorted(stage.rglob("*")):
+                      if p.is_file():
+                          rel = p.relative_to(dist).as_posix()
+                          ti = tf.gettarinfo(str(p), arcname=rel)
+                          ti.mode = 0o755 if p.name in exec_names else 0o644
+                          with p.open("rb") as f:
+                              tf.addfile(ti, f)
+              artifacts.append(tgz_path)
+
+          lines = []
+          for a in artifacts:
+              h = hashlib.sha256(a.read_bytes()).hexdigest()
+              lines.append(f"{h}  {a.name}\n")
+              print(f"Packaged {a.name}: {a.stat().st_size:,} bytes sha256={h}")
+          (dist / f"{asset}.sha256").write_text("".join(lines), encoding="utf-8")
+          shutil.rmtree(stage)
+          PY
+
+      - name: Upload bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset_name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all OS bundles
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Combine SHA256SUMS.txt
+        shell: bash
+        run: |
+          cd release-assets
+          cat *.sha256 | sort -k2 > SHA256SUMS.txt
+          rm -f *.sha256
+          ls -lh
+          cat SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload combined checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-checksums
+          path: release-assets/SHA256SUMS.txt
+
+      - name: Publish GitHub Release (on version tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "Company Intel $TAG" \
+            --notes "Cross-platform standalone bundles (Windows, macOS, Linux) with zero-terminal launchers and verified SHA256SUMS.txt."

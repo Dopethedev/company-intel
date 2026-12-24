@@ -1,0 +1,86 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Title (Company Intel Sign-Off Brief - Identity withheld - Northstar Labs) /Creator (Company Intel Offline Sign-Off Brief) /Producer (Company Intel 1.0.0) >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3889 >>
+stream
+q 0.078 0.145 0.239 rg 34.00 726.00 544.00 34.00 re f Q
+BT /F2 10.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 44.00 745.00 Tm (COMPANY DUE-DILIGENCE SIGN-OFF BRIEF) Tj ET
+BT /F1 7.30 Tf 0.760 0.830 0.920 rg 1 0 0 1 44.00 733.50 Tm (LOCAL / OFFLINE DELIVERABLE  |  SOURCE-BACKED FACTS & DATES) Tj ET
+q 1.000 0.957 0.886 rg 487.96 734.00 82.04 18.00 re f Q
+BT /F2 8.20 Tf 0.541 0.310 0.000 rg 1 0 0 1 496.96 739.80 Tm (NEEDS REVIEW) Tj ET
+q 0.933 0.957 1.000 rg 0.078 0.243 0.518 RG 0.60 w 34.00 697.50 544.00 20.50 re B Q
+q 0.078 0.243 0.518 rg 34.00 697.50 3.00 20.50 re f Q
+BT /F2 8.00 Tf 0.078 0.243 0.518 rg 1 0 0 1 43.00 706.50 Tm (SYNTHETIC / REPLAY / SAMPLE DATA: Generated from local fixture or sample inputs, not live production registry records.) Tj ET
+BT /F2 14.00 Tf 0.090 0.110 0.150 rg 1 0 0 1 34.00 679.50 Tm (Identity withheld \227 Northstar Labs) Tj ET
+BT /F1 7.60 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 667.50 Tm (Run: run_593a1ea4f2ad | Row #2 \(ID: V-002\) | Retrieval: complete | Bundle: zip) Tj ET
+BT /F2 9.50 Tf 0.078 0.145 0.239 rg 1 0 0 1 34.00 645.50 Tm (Decision Summary) Tj ET
+q 0.840 0.870 0.910 RG 0.75 w 34.00 642.00 m 578.00 642.00 l S Q
+BT /F1 8.30 Tf 0.090 0.110 0.150 rg 1 0 0 1 34.00 627.50 Tm (2 candidates match this query without sufficient distinguishing evidence.) Tj ET
+q 1.000 0.957 0.886 rg 0.541 0.310 0.000 RG 0.60 w 34.00 591.20 544.00 31.00 re B Q
+q 0.541 0.310 0.000 rg 34.00 591.20 3.00 31.00 re f Q
+BT /F2 8.00 Tf 0.541 0.310 0.000 rg 1 0 0 1 43.00 610.70 Tm (Missing / Recommended Next Step: Supply the registration number, LEI, CIK, or a domain containing an explicit operator legal notice \227 or select a) Tj ET
+BT /F1 8.00 Tf 0.541 0.310 0.000 rg 1 0 0 1 43.00 600.20 Tm (candidate in review.) Tj ET
+BT /F2 9.50 Tf 0.078 0.145 0.239 rg 1 0 0 1 34.00 570.20 Tm (Verified Facts, Sources & Dates) Tj ET
+BT /F2 7.20 Tf 0.340 0.400 0.480 rg 1 0 0 1 538.98 570.70 Tm (WITHHELD) Tj ET
+q 0.840 0.870 0.910 RG 0.75 w 34.00 566.70 m 578.00 566.70 l S Q
+q 0.929 0.945 0.961 rg 0.340 0.400 0.480 RG 0.60 w 34.00 540.20 544.00 20.50 re B Q
+q 0.340 0.400 0.480 rg 34.00 540.20 3.00 20.50 re f Q
+BT /F2 8.00 Tf 0.090 0.110 0.150 rg 1 0 0 1 43.00 549.20 Tm (Legal facts withheld: Identity is not accepted \(review, conflict, or unresolved\). No legal facts are asserted in this sign-off brief.) Tj ET
+BT /F2 9.50 Tf 0.078 0.145 0.239 rg 1 0 0 1 34.00 519.20 Tm (Alerts, Conflicts & Caveats) Tj ET
+BT /F2 7.20 Tf 0.340 0.400 0.480 rg 1 0 0 1 514.35 519.70 Tm (ACTION / REVIEW) Tj ET
+q 0.840 0.870 0.910 RG 0.75 w 34.00 515.70 m 578.00 515.70 l S Q
+q 1.000 0.957 0.886 rg 0.541 0.310 0.000 RG 0.60 w 34.00 489.20 544.00 20.50 re B Q
+q 0.541 0.310 0.000 rg 34.00 489.20 3.00 20.50 re f Q
+BT /F2 8.00 Tf 0.541 0.310 0.000 rg 1 0 0 1 43.00 498.20 Tm (Withheld fields: legal_status, filings, company-wide job count) Tj ET
+q 0.965 0.973 0.984 rg 0.078 0.145 0.239 RG 0.75 w 34.00 426.20 544.00 52.00 re B Q
+BT /F2 8.20 Tf 0.078 0.145 0.239 rg 1 0 0 1 42.00 464.20 Tm (COMPLIANCE / PROCUREMENT SIGN-OFF) Tj ET
+BT /F1 7.80 Tf 0.090 0.110 0.150 rg 1 0 0 1 42.00 449.20 Tm (Reviewed by: __________________________    Decision:  [ ] Approved   [ ] Hold   [ ] Reject    Date: ______________) Tj ET
+BT /F1 7.80 Tf 0.090 0.110 0.150 rg 1 0 0 1 42.00 435.20 Tm (Notes: _____________________________________________________________________________________________________) Tj ET
+q 0.840 0.870 0.910 RG 0.6 w 34.00 36.00 m 578.00 36.00 l S Q
+BT /F1 6.80 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 26.00 Tm (Canonical key: rk1:562d303032  |  Generated locally offline by Company Intel \(no vendor list uploaded\)) Tj ET
+BT /F2 6.80 Tf 0.340 0.400 0.480 rg 1 0 0 1 541.69 26.00 Tm (Page 1 of 1) Tj ET
+BT /F4 6.50 Tf 0.340 0.400 0.480 rg 1 0 0 1 34.00 17.00 Tm (Bundle integrity verifies internal hash consistency only; does not independently authenticate external source truth.) Tj ET
+
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000415 00000 n 
+0000000520 00000 n 
+0000000696 00000 n 
+0000000852 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R /Info 7 0 R >>
+startxref
+4793
+%%EOF

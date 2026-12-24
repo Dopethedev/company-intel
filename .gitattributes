@@ -1,0 +1,15 @@
+# Preserve exact bytes (never rewrite LF/CRLF) for hash-bound evaluation ledgers,
+# frozen fixtures, manifests, and demo datasets across Linux, macOS, and Windows.
+evaluation/**/*.csv -text
+evaluation/**/*.jsonl -text
+evaluation/**/*.json -text
+fixtures/** -text
+AI_UK_PILOT/**/*.csv -text
+AI_GROUP_EVIDENCE/demo/** -text
+schemas/** -text
+
+# Platform launcher scripts keep native line endings.
+launchers/*.sh text eol=lf
+launchers/*.command text eol=lf
+launchers/*.bat text eol=crlf
+launchers/*.vbs text eol=crlf

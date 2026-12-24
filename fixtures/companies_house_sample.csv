@@ -1,0 +1,5 @@
+CompanyName,CompanyNumber,CompanyStatus,CompanyCategory,CountryOfOrigin,RegAddress.PostTown,RegAddress.PostCode,RegAddress.Country,IncorporationDate,SICCode.SicText_1
+"MERIDIAN CLOUD SYSTEMS LTD",00445790,Active,Private Limited Company,United Kingdom,LONDON,EC2A 4NE,ENGLAND,12/03/2018,"62012 - Business and domestic software development"
+"NORTHSTAR LABS LTD",00123456,Active,Private Limited Company,United Kingdom,LEEDS,LS1 1AA,ENGLAND,04/07/2020,"62020 - Information technology consultancy activities"
+"NORTHSTAR LABS LIMITED",00987654,Active,Private Limited Company,United Kingdom,BRISTOL,BS1 4ST,ENGLAND,19/09/2019,"62090 - Other information technology service activities"
+"CALEDONIA ANALYTICS LTD",SC123456,Active,Private Limited Company,United Kingdom,EDINBURGH,EH1 1YZ,SCOTLAND,01/02/2021,"63110 - Data processing"

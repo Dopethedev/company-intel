@@ -1,0 +1,59 @@
+case_id,disposition,expected_scoped_id,input_class,corporate_family,status,rationale,independent_check
+HE-R01,resolvable,LEI:213800TB53ELEUKM7Q61,exact_id,Vodafone Group,checked,GLEIF API issued record for VODAFONE GROUP PUBLIC LIMITED COMPANY,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R02,resolvable,LEI:PY6ZZQWO2IZFZC3IOL08,exact_id,AstraZeneca,checked,GLEIF API issued record for ASTRAZENECA PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R03,resolvable,LEI:549300MKFYEKVRWML317,exact_id,Unilever,checked,GLEIF API issued record for UNILEVER PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R04,resolvable,LEI:W38RGI023J3WT1HWRP32,exact_id,Siemens,provisional,GLEIF API issued record for Siemens Aktiengesellschaft,single_source_gleif_api_only
+HE-R05,resolvable,LEI:724500Y6DUVHQD6OXN27,exact_id,ASML,provisional,GLEIF API issued record for ASML Holding N.V.,single_source_gleif_api_only
+HE-R06,resolvable,LEI:KY37LUS27QQX7BB93L28,exact_id,Nestle,provisional,GLEIF API issued record for NESTLÉ S.A.,single_source_gleif_api_only
+HE-R07,resolvable,LEI:5493006W3QUS5LMH6R84,exact_id,Toyota,provisional,GLEIF API issued record for トヨタ自動車株式会社,single_source_gleif_api_only
+HE-R08,resolvable,LEI:635400BR2ROC1FVEBQ56,exact_id,Ryanair,provisional,GLEIF API issued record for Ryanair Holdings Public Limited Company,single_source_gleif_api_only
+HE-R09,resolvable,LEI:529900D6BF99LW9R2E68,exact_id,SAP,provisional,GLEIF API issued record for SAP SE,single_source_gleif_api_only
+HE-R10,resolvable,LEI:529900S21EQ1BO4ESM68,exact_id,TotalEnergies,provisional,GLEIF API issued record for TotalEnergies SE,single_source_gleif_api_only
+HE-R11,resolvable,LEI:21380068P1DRHMJ8KU70,exact_id,Shell,checked,GLEIF API issued record for SHELL PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R12,resolvable,LEI:5493000HZTVUYLO1D793,exact_id,GSK,checked,GLEIF API issued record for GSK PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R13,resolvable,LEI:529900K9B0N5BT694847,exact_id,Allianz,provisional,GLEIF API issued record for Allianz SE,single_source_gleif_api_only
+HE-R14,resolvable,LEI:549300E9PC51EN656011,exact_id,Sanofi,provisional,GLEIF API issued record for SANOFI,single_source_gleif_api_only
+HE-R15,resolvable,LEI:MLU0ZO3ML4LN2LL2TL39,exact_id,HSBC Holdings,checked,GLEIF API issued record for HSBC HOLDINGS PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R16,resolvable,LEI:213800YOEO5OQ72G2R82,exact_id,Rio Tinto,checked,GLEIF API issued record for RIO TINTO PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R17,resolvable,LEI:213800ZVIELEA55JMJ32,exact_id,Diageo,checked,GLEIF API issued record for DIAGEO PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R18,resolvable,LEI:213800EC7997ZBLZJH69,exact_id,Rolls-Royce Holdings,checked,GLEIF API issued record for ROLLS-ROYCE HOLDINGS PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R20,resolvable,LEI:2138008M6MH9OZ6U2T68,exact_id,Compass Group,checked,GLEIF API issued record for COMPASS GROUP PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R25,resolvable,LEI:213800JH9QQWHLO99821,exact_id,Legal and General,provisional,GLEIF API issued record for LEGAL & GENERAL GROUP PLC,single_source_gleif_api_only
+HE-R26,resolvable,LEI:YF0Y5B0IB8SM0ZFG9G81,exact_id,Aviva,checked,GLEIF API issued record for AVIVA PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R27,resolvable,LEI:5493001Z3ZE83NGK8Y12,exact_id,Prudential,checked,GLEIF API issued record for Prudential Public Limited Company,corroborated_by_gleif_api_and_companies_house_public_page
+HE-R30,resolvable,LEI:U4LOSYZ7YG4W3S5F2G91,exact_id,Standard Chartered,checked,GLEIF API issued record for STANDARD CHARTERED PLC,corroborated_by_gleif_api_and_companies_house_public_page
+HE-N01,resolvable,LEI:213800TB53ELEUKM7Q61,name_only,Vodafone Group,checked,Exact legal name + country discovery for VODAFONE GROUP PUBLIC LIMITED COMPANY (family paired with HE-R01),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N02,resolvable,LEI:PY6ZZQWO2IZFZC3IOL08,name_only,AstraZeneca,checked,Exact legal name + country discovery for ASTRAZENECA PLC (family paired with HE-R02),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N03,resolvable,LEI:549300MKFYEKVRWML317,name_only,Unilever,checked,Exact legal name + country discovery for UNILEVER PLC (family paired with HE-R03),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N04,resolvable,LEI:W38RGI023J3WT1HWRP32,name_only,Siemens,provisional,Exact legal name + country discovery for Siemens Aktiengesellschaft (family paired with HE-R04),single_source_gleif_api_only
+HE-N05,resolvable,LEI:724500Y6DUVHQD6OXN27,name_only,ASML,provisional,Exact legal name + country discovery for ASML Holding N.V. (family paired with HE-R05),single_source_gleif_api_only
+HE-N06,resolvable,LEI:KY37LUS27QQX7BB93L28,name_only,Nestle,provisional,Exact legal name + country discovery for NESTLÉ S.A. (family paired with HE-R06),single_source_gleif_api_only
+HE-N07,resolvable,LEI:5493006W3QUS5LMH6R84,name_only,Toyota,provisional,Exact legal name + country discovery for トヨタ自動車株式会社 (family paired with HE-R07),single_source_gleif_api_only
+HE-N08,resolvable,LEI:635400BR2ROC1FVEBQ56,name_only,Ryanair,provisional,Exact legal name + country discovery for Ryanair Holdings Public Limited Company (family paired with HE-R08),single_source_gleif_api_only
+HE-N09,resolvable,LEI:529900D6BF99LW9R2E68,name_only,SAP,provisional,Exact legal name + country discovery for SAP SE (family paired with HE-R09),single_source_gleif_api_only
+HE-N10,resolvable,LEI:529900S21EQ1BO4ESM68,name_only,TotalEnergies,provisional,Exact legal name + country discovery for TotalEnergies SE (family paired with HE-R10),single_source_gleif_api_only
+HE-N11,resolvable,LEI:21380068P1DRHMJ8KU70,name_only,Shell,checked,Exact legal name + country discovery for SHELL PLC (family paired with HE-R11),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N12,resolvable,LEI:5493000HZTVUYLO1D793,name_only,GSK,checked,Exact legal name + country discovery for GSK PLC (family paired with HE-R12),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N13,resolvable,LEI:529900K9B0N5BT694847,name_only,Allianz,provisional,Exact legal name + country discovery for Allianz SE (family paired with HE-R13),single_source_gleif_api_only
+HE-N14,resolvable,LEI:549300E9PC51EN656011,name_only,Sanofi,provisional,Exact legal name + country discovery for SANOFI (family paired with HE-R14),single_source_gleif_api_only
+HE-N15,resolvable,LEI:MLU0ZO3ML4LN2LL2TL39,name_only,HSBC Holdings,checked,Exact legal name + country discovery for HSBC HOLDINGS PLC (family paired with HE-R15),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N16,resolvable,LEI:213800YOEO5OQ72G2R82,name_only,Rio Tinto,checked,Exact legal name + country discovery for RIO TINTO PLC (family paired with HE-R16),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N17,resolvable,LEI:213800ZVIELEA55JMJ32,name_only,Diageo,checked,Exact legal name + country discovery for DIAGEO PLC (family paired with HE-R17),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N18,resolvable,LEI:213800EC7997ZBLZJH69,name_only,Rolls-Royce Holdings,checked,Exact legal name + country discovery for ROLLS-ROYCE HOLDINGS PLC (family paired with HE-R18),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N19,resolvable,LEI:2138008M6MH9OZ6U2T68,name_only,Compass Group,checked,Exact legal name + country discovery for COMPASS GROUP PLC (family paired with HE-R20),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N20,resolvable,LEI:213800JH9QQWHLO99821,name_only,Legal and General,provisional,Exact legal name + country discovery for LEGAL & GENERAL GROUP PLC (family paired with HE-R25),single_source_gleif_api_only
+HE-N21,resolvable,LEI:YF0Y5B0IB8SM0ZFG9G81,name_only,Aviva,checked,Exact legal name + country discovery for AVIVA PLC (family paired with HE-R26),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N22,resolvable,LEI:5493001Z3ZE83NGK8Y12,name_only,Prudential,checked,Exact legal name + country discovery for Prudential Public Limited Company (family paired with HE-R27),corroborated_by_gleif_api_and_companies_house_public_page
+HE-N23,resolvable,LEI:U4LOSYZ7YG4W3S5F2G91,name_only,Standard Chartered,checked,Exact legal name + country discovery for STANDARD CHARTERED PLC (family paired with HE-R30),corroborated_by_gleif_api_and_companies_house_public_page
+HE-A01,ambiguous,,name_only,vanguard_ambig_group,provisional,GLEIF legalName search returned 5 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-A02,ambiguous,,name_only,nordic_ambig_group,provisional,GLEIF legalName search returned 5 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-A03,ambiguous,,name_only,apex_ambig_group,provisional,GLEIF legalName search returned 5 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-A04,ambiguous,,name_only,horizon_ambig_group,provisional,GLEIF legalName search returned 5 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-A05,ambiguous,,name_only,summit_ambig_group,provisional,GLEIF legalName search returned 5 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-A06,ambiguous,,name_only,atlas_ambig_group,provisional,GLEIF legalName search returned 5 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-A07,ambiguous,,name_only,pioneer_ambig_group,provisional,GLEIF legalName search returned 5 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-A08,ambiguous,,name_only,sterling_ambig_group,provisional,GLEIF legalName search returned 4 active distinct legal entities,requires_human_second_check_for_jurisdiction_scope
+HE-X01,conflict,,contradiction,constructed_pair_1,provisional,Constructed contradiction: LEI of VODAFONE GROUP PUBLIC LIMITED COMPANY paired with registration number of ASTRAZENECA PLC,constructed_mismatch_keep_separate_from_organic
+HE-X02,conflict,,contradiction,constructed_pair_2,provisional,Constructed contradiction: LEI of UNILEVER PLC paired with registration number of Siemens Aktiengesellschaft,constructed_mismatch_keep_separate_from_organic
+HE-X03,conflict,,contradiction,constructed_pair_3,provisional,Constructed contradiction: LEI of ASML Holding N.V. paired with registration number of NESTLÉ S.A.,constructed_mismatch_keep_separate_from_organic
+HE-X04,conflict,,contradiction,constructed_pair_4,provisional,Constructed contradiction: LEI of トヨタ自動車株式会社 paired with registration number of Ryanair Holdings Public Limited Company,constructed_mismatch_keep_separate_from_organic

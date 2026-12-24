@@ -1,0 +1,6 @@
+row_id,Company,Website,Country,LEI,CIK,BoardURL
+1,Meridian Cloud Systems Ltd,meridian-cloud.example,GB,549300DEMO0000000001,,
+2,Northstar Labs,,GB,,,
+3,Synthetic Acme Holdings Inc,,US,,0000999001,
+4,"München, Data & Co.",meridian-cloud.example,GB,549300DEMO0000000001,,
+5,=CMD|' /C calc'!A0,,US,,,

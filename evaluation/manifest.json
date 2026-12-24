@@ -1,0 +1,51 @@
+{
+  "evaluation_status": "initial_partial_collection_below_v1_target",
+  "target_version": "0.1.0",
+  "record_schema_version": "1.0.0",
+  "resolver_version": "0.1.0",
+  "scoring_policy": "evaluation/score.py",
+  "validator": "evaluation/validate.py",
+  "collected_on": "2026-12-23",
+  "collection_note": "Non-pilot public collection from keyless GLEIF API, with UK entities corroborated directly against Companies House public pages. Initial 26 checked cases were scored once before any code change (13/13 exact_id verified, 0/13 name_only auto-accepted, 13/13 name_only abstained cleanly). Constructed contradiction rows HE-X02..X04 subsequently exposed a cross-jurisdiction secondary-ID gap in resolver.rs (fixed + regression tested), so HE-X02..X04 are now development-inspected cases rather than blind holdout. Still far below the >=150 resolvable + >=50 non-resolvable v1.0.0 target.",
+  "counts": {
+    "independently_sourced": 58,
+    "independently_checked": 26,
+    "checked_resolvable": 26,
+    "checked_resolvable_exact_id": 13,
+    "checked_resolvable_paired_name_only": 13,
+    "checked_non_resolvable": 0,
+    "provisional": 32,
+    "unique_corporate_families": 35,
+    "unique_resolvable_families": 23,
+    "unique_checked_families": 13,
+    "scored": 0,
+    "remaining_resolvable_target": 124,
+    "remaining_non_resolvable_target": 50
+  },
+  "frozen_files": {
+    "queries.csv": {
+      "sha256": "7f4211537e3b9322f5922e4d1d2196f2ba8a68853a7abfb2c62ac677139e8b75"
+    },
+    "evidence.csv": {
+      "sha256": "6ed737cf1416600af5a6e11fc325768a6bbe9cc8497262331d8aa60cb9ca57f6"
+    },
+    "labels.csv": {
+      "sha256": "7c9ba78d9bad0e824575fbc69fbf11b2b05fc33182529af7eb2330984a7b36f3"
+    },
+    "equivalences.csv": {
+      "sha256": "671757da7094112c1252ccc7615aa80b50203e0dfa6451eb430d535e35c7bc45"
+    }
+  },
+  "excluded_corporate_families": [
+    "tesco_gb_00445790_00519500",
+    "barclays_gb_00048839_01026167",
+    "natwest_gb_SC045551_SC090312",
+    "tsb_gb_SC095237",
+    "microsoft_uk_gb_01624297",
+    "national_grid_gb_04031152",
+    "lloyds_gb_00002065",
+    "bank_of_scotland_gb_SC327000",
+    "bp_gb_00102498",
+    "synthetic_demo_and_sample_fixtures"
+  ]
+}

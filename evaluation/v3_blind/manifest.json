@@ -1,0 +1,36 @@
+{
+  "evaluation_status": "prospective_v3_blind_release_cohort",
+  "target_version": "0.1.0",
+  "record_schema_version": "1.0.0",
+  "resolver_version": "0.1.0",
+  "scoring_policy": "evaluation/score.py",
+  "validator": "evaluation/validate.py",
+  "collected_on": "2026-12-24",
+  "collection_note": "Owner-authorized blind prospective multi-country cohort strictly disjoint from AI_UK_PILOT, demo fixtures, v1, and v2. Every resolvable entity is independently corroborated across 2 public sources (SEC EDGAR + GLEIF, UK Companies House + GLEIF, or dated first-party legal notice + Companies House + GLEIF) before prediction. Includes multi-jurisdiction coverage (US, GB, and non-US/non-UK foreign issuers), domain-bearing rows, organic ambiguous queries, checked conflicts, and out-of-scope non-company portals/register scopes.",
+  "counts": {
+    "total_labels": 216,
+    "checked_resolvable": 160,
+    "checked_resolvable_us": 80,
+    "checked_resolvable_international_non_us_uk": 25,
+    "checked_resolvable_uk": 45,
+    "checked_resolvable_domain_bearing": 10,
+    "checked_ambiguous": 25,
+    "checked_conflict": 16,
+    "checked_out_of_scope": 15
+  },
+  "frozen_files": {
+    "queries.csv": {
+      "sha256": "d872119ec8bfb78ae63cdd86d55ec904496cfdf4a0fc49070977f46b018f493c"
+    },
+    "evidence.csv": {
+      "sha256": "dc03bd5b86d5a676b5827f1464933d639135fd3975b42917c23beeba1a6cccfd"
+    },
+    "labels.csv": {
+      "sha256": "75d6d1c3fdbaf03ab824332e6596a234f93c495377a98e1decb4232a8b60355f"
+    },
+    "equivalences.csv": {
+      "sha256": "6aa9e3dc0b6a3d376ef977090a5d7be6bbe20b7ebe8f28707da3d41d8b1f183f"
+    }
+  },
+  "notation_note": "Scope prefix 'US-SEC:<10-digit-CIK>' normalized to scorer canonical 'CIK:<10-digit-CIK>' (matching evaluation/score.py:183) with zero changes to queries.csv, dispositions, entity targets, or run_01 predictions."
+}

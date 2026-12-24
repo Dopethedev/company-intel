@@ -1,0 +1,36 @@
+binary sha256 1194e14de635071e462b54f91fd96fa6719e77863537be8f6845dbef872b8b4d
+PASS  diff-corroborated-control
+UNMET watch-corroborated               ['identity_reassigned']
+UNMET watch-remove-extra-lei           ['identity_reassigned']
+PASS  true-reassignment                ['identity_reassigned']
+PASS  repeat-suppressed
+PASS  new-episode                      ['identity_reassigned']
+UNMET separate-event-keys              identical=True
+UNMET ack-second-episode               [True, False]
+PASS  identity-baseline-preserved
+UNMET missing-run-rejected             exit=0
+UNMET missing-account-explained        checked=1 preserved=0 events=[]
+UNMET no-silent-replacement            exit=0 replaced=True
+PASS  diff-reorder-control
+UNMET watch-reorder                    ['identity_reassigned']
+PASS  formd-linked-control
+UNMET formd-distinct-initial           returned=1
+UNMET formd-order-invariance           forward=[('0000999001-24-000010', '3000000', 1)] reverse=[('0000999001-24-000010', '3000000', 1), ('0000999001-24-000020', '2000000', 0)]
+UNMET formd-correct-attribution
+UNMET formd-deduplicate                amendment_count=2
+UNMET formd-invalid-schema             exit=0
+PASS  growth-control
+PASS  issuer-control
+UNMET financials-null                  rc=0 accepted=['null']
+UNMET financials-boolean               rc=0 accepted=['true']
+UNMET financials-non-numeric           rc=0 accepted=['unavailable']
+UNMET financials-shares-as-revenue     rc=0 accepted=['23']
+UNMET financials-invalid-filed         rc=0 accepted=['10']
+UNMET financials-impossible-instant    rc=0 accepted=['2']
+UNMET financials-exact-decimal         stored=['1.2345678901234566e+17']
+UNMET conflicting-same-fact            forward=['5'] reverse=['15']
+PASS  sirene-public-only
+UNMET sirene-unicode-case              matches=[]
+PASS  groups-control
+UNMET groups-order-invariance          forward=[('549300DEMO0000000001', '549300NORTH000000001')] reverse=[('549300NORTH000000001', '549300DEMO0000000001')]
+Passed 11 Unmet 23

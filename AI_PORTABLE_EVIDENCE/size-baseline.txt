@@ -1,0 +1,6 @@
+binary 4c8852ee1713dc157948f53fdf96864a754ca8767edf8242a2496580df1d52ed
+cold {'elapsed_ms': 2241, 'peak_rss_mib': 26.57, 'scheduler_requests': 500, 'transport_dispatches': 500} cumulative DB bytes 123166720 integrity True
+fixture10k {'rows': 10000, 'raw_bytes': 108991366, 'jsonl_bytes': 105791344, 'zip_bytes': 4017605, 'saved_percent': 96.31, 'byte_identical': True, 'verify': True}
+warm-online {'elapsed_ms': 2156, 'peak_rss_mib': 23.13, 'scheduler_requests': 0, 'transport_dispatches': 0} cumulative DB bytes 247291904 integrity True
+warm-offline {'elapsed_ms': 2195, 'peak_rss_mib': 23.05, 'scheduler_requests': 0, 'transport_dispatches': 0} cumulative DB bytes 370782208 integrity True
+historical85 {'rows': 85, 'raw_bytes': 1972890, 'jsonl_bytes': 1953710, 'zip_bytes': 129170, 'saved_percent': 93.45, 'byte_identical': True, 'verify': True}

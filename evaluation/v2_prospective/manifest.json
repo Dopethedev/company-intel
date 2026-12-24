@@ -1,0 +1,35 @@
+{
+  "evaluation_status": "prospective_v2_blind_collection_below_v1_target",
+  "target_version": "0.1.0",
+  "record_schema_version": "1.0.0",
+  "resolver_version": "0.1.0",
+  "scoring_policy": "evaluation/score.py",
+  "validator": "evaluation/validate.py",
+  "collected_on": "2026-12-23",
+  "collection_note": "Brand-new prospective UK collection strictly disjoint from AI_UK_PILOT, demo fixtures, and all 35 v1 evaluation families. Every UK resolvable entity (25 families: E&W=21, Scotland=4, NI=0) is cross-checked against BOTH keyless GLEIF API v1 and Companies House public pages before prediction. Includes 10 organic natural-ambiguity queries with multiple distinct active GB LEIs.",
+  "counts": {
+    "total_labels": 85,
+    "uk_unique_checked_families": 25,
+    "uk_england_wales_families": 21,
+    "uk_scotland_families": 4,
+    "uk_northern_ireland_families": 0,
+    "checked_resolvable_exact_id": 25,
+    "checked_resolvable_paired_name_only": 25,
+    "checked_resolvable_paired_brand_only": 25,
+    "checked_ambiguous_queries": 10
+  },
+  "frozen_files": {
+    "queries.csv": {
+      "sha256": "2a9d46e92f8fe775b66c75d0c3fd3d21c6a3e3918312a7d00c4610b67f5d788f"
+    },
+    "evidence.csv": {
+      "sha256": "43ba5b430203fcf8f18adeb94c8e4e2f33d422c10e5970459d87104cdf514049"
+    },
+    "labels.csv": {
+      "sha256": "7b520bf60836ef79538fa35946f30a32b18aecd2103a191025ecd72f21713b77"
+    },
+    "equivalences.csv": {
+      "sha256": "0b5cb032f7712e29daee73101870b2f0540a4532b038d30132acb66238d1e10b"
+    }
+  }
+}

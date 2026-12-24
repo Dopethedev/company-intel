@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy (warnings denied)
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Test suite
+        run: cargo test --locked
+      - name: Evaluation scorer self-tests
+        run: python -B -m unittest discover -s evaluation -p "test_*.py" -v
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Offline CLI regression probes
+        shell: bash
+        run: |
+          python -B AI_GROUP_EVIDENCE/probe.py --compare --check
+          python -B AI_TICKER_INTEGRITY/probe.py --check
+          python -B AI_EVIDENCE_RETEST/probe.py --check
+          python -B AI_EVIDENCE_RETEST/quarter_check.py
+          python -B AI_FINISH_RETEST/probe.py --check
+          python -B AI_RETEST_90/retest.py --check
+          python -B AI_PORTABLE_EVIDENCE/probe.py --check --portable
+          python -B AI_CHANGE_TRACKING/probe.py --check --portable
+          python -B AI_ENTITY_LINKS/probe.py --check
+          python -B AI_WEBSITE_TRUST/probe.py --check
