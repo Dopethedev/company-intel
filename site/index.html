@@ -1167,6 +1167,82 @@
       white-space: nowrap;
     }
 
+    /* Real app screenshot frame inside #how */
+    .app-shot {
+      margin: 56px 0 0;
+    }
+
+    .app-shot-frame {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px -34px rgba(22, 22, 24, 0.28), 0 1px 2px rgba(22, 22, 24, 0.04);
+      transition: border-color 0.25s ease, box-shadow 0.35s var(--ease-out);
+    }
+
+    .app-shot-frame:hover {
+      border-color: var(--line-strong);
+      box-shadow: 0 26px 60px -34px rgba(22, 22, 24, 0.34), 0 1px 2px rgba(22, 22, 24, 0.05);
+    }
+
+    .app-shot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface-tint);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+
+    .app-shot-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .app-shot-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .app-shot-url {
+      padding: 2px 10px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-shot-tag {
+      color: var(--verified);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .app-shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #f3f5f8;
+    }
+
+    .app-shot-cap {
+      margin: 12px 0 0;
+      font-size: 13px;
+      color: var(--faint);
+    }
+
     /* Scroll reveal utility (only hides when JS motion active) */
     html.js-motion [data-reveal] {
       opacity: 0;
@@ -1405,8 +1481,9 @@
 
     .footer-links {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 18px;
+      gap: 10px 18px;
     }
 
     .footer-links a {
@@ -1511,6 +1588,9 @@
       }
       .metrics-row { grid-template-columns: 1fr; }
       .metric + .metric { padding-left: 0; border-left: none; border-top: 1px solid var(--line); }
+      .app-shot { margin-top: 36px; }
+      .app-shot-bar { padding: 8px 12px; gap: 8px; font-size: 11px; }
+      .app-shot-tag { display: none; }
       .closing { padding: 64px 0 72px; }
       .os-row { flex-direction: column; }
     }
@@ -1828,6 +1908,29 @@
           </div>
         </div>
       </div>
+
+      <div class="container">
+        <figure class="app-shot" data-reveal style="--reveal-delay: 0.1s;">
+          <div class="app-shot-frame">
+            <div class="app-shot-bar" aria-hidden="true">
+              <div class="app-shot-dots"><span></span><span></span><span></span></div>
+              <span class="app-shot-url">127.0.0.1 &middot; Company Intel (local UI)</span>
+              <span class="app-shot-tag">Nothing uploaded</span>
+            </div>
+            <img
+              src="app-screenshot.png"
+              width="1024"
+              height="672"
+              loading="lazy"
+              decoding="async"
+              alt="Actual Company Intel v1.0.1 local browser screen after running the 5-vendor sample list: 2 Verified, 2 Needs Review, 1 No Filing Found, Download Audit Folder (.zip), Download Excel (.xlsx), and 1-Page PDF buttons for every row."
+            />
+          </div>
+          <figcaption class="app-shot-cap">
+            Actual <strong>v1.0.1</strong> local browser screen after clicking &ldquo;Try messy sample list (5 vendors)&rdquo; &mdash; runs offline on <span class="inline-code">127.0.0.1</span> and closes when you click Quit.
+          </figcaption>
+        </figure>
+      </div>
     </section>
 
     <!-- Accuracy -->
@@ -1911,7 +2014,8 @@
           </div>
           <p class="fine-print">
             The app isn&rsquo;t code-signed yet, so on first launch Windows may show a SmartScreen prompt (More info &rarr; Run anyway) and macOS may need right-click &rarr; Open.
-            <a href="https://github.com/Dopethedev/company-intel/releases/latest" target="_blank" rel="noopener">All files &amp; SHA-256 checksums</a>.
+            <a href="https://github.com/Dopethedev/company-intel/releases/latest" target="_blank" rel="noopener">All files &amp; SHA-256 checksums</a> &middot;
+            <a href="https://github.com/Dopethedev/company-intel/blob/main/SECURITY.md" target="_blank" rel="noopener">Security policy</a>.
           </p>
           <p class="fine-print">
             Running a big batch or need a registry we don&rsquo;t cover yet? <a href="https://github.com/Dopethedev/company-intel/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>.
@@ -1926,6 +2030,7 @@
       <span>Company Intel &middot; v1.0.1 &middot; MIT or Apache-2.0</span>
       <div class="footer-links">
         <a href="https://github.com/Dopethedev/company-intel/releases/latest" target="_blank" rel="noopener">Release notes</a>
+        <a href="https://github.com/Dopethedev/company-intel/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
         <a href="https://github.com/Dopethedev/company-intel" target="_blank" rel="noopener">Source on GitHub</a>
       </div>
     </div>
