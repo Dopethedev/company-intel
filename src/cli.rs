@@ -103,6 +103,12 @@ pub enum Commands {
         long_about = "Parse local GLEIF Level 2 accounting-consolidation relationships and reporting exceptions (zero database, zero network).\n\nExamples:\n  Single snapshot:\n    intel --offline --format json groups --from rr.csv --exceptions exceptions.csv --lei 549300TEST0000000001\n\n  Compare two caller-ordered snapshots (before -> after):\n    intel --offline --format json groups --from after.csv --compare-from before.csv --lei 549300TEST0000000001\n    intel --offline --format json groups --from after.csv --exceptions after_exc.csv --compare-from before.csv --compare-exceptions before_exc.csv --lei 549300TEST0000000001\n\nNote: 'before' and 'after' reflect caller-supplied file ordering; no publication dates are inferred. Confirmed means supported by the supplied local records under conservative review rules, not beneficial ownership. Newly observed links do not prove acquisitions; missing links do not prove sales or independence."
     )]
     Groups(GroupsArgs),
+    /// Screen company/owner names offline against imported official sanctions lists (OFAC / EU / UK / UN).
+    Sanctions(SanctionsArgs),
+    /// Validate EU/XI VAT numbers via official EU VIES REST API (supports --offline and --replay).
+    Vat(VatArgs),
+    /// Look up UK Persons with Significant Control (beneficial ownership) from an imported local snapshot.
+    Psc(PscArgs),
     /// Inspect configured sources, prerequisites, rate limits, and health stats.
     Sources(SourcesArgs),
     /// Inspect or prune the local SQLite HTTP cache.
@@ -590,6 +596,92 @@ pub struct GroupsArgs {
 }
 
 #[derive(Debug, Args)]
+pub struct SanctionsArgs {
+    #[command(subcommand)]
+    pub action: SanctionsAction,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum SanctionsAction {
+    /// Check a single company or person name offline against imported official sanctions lists.
+    Check {
+        /// Company or person name to screen.
+        name: String,
+        /// Optional ISO country hint (reported alongside matches, never suppresses matches).
+        #[arg(long)]
+        country: Option<String>,
+        /// Comma-separated list filter: all, ofac, eu, uk, un.
+        #[arg(long, default_value = "all")]
+        lists: String,
+    },
+    /// Screen a vendor CSV or XLSX file offline against imported official sanctions lists.
+    Screen {
+        /// Input CSV or XLSX vendor list.
+        input: PathBuf,
+        /// Column name containing the company/vendor name (auto-detected if omitted).
+        #[arg(long)]
+        name_col: Option<String>,
+        /// Optional column name containing the country hint.
+        #[arg(long)]
+        country_col: Option<String>,
+        /// Comma-separated list filter: all, ofac, eu, uk, un.
+        #[arg(long, default_value = "all")]
+        lists: String,
+        /// Optional CSV output path (formula-safe by default; refuses overwrite without --overwrite).
+        #[arg(long, short)]
+        output: Option<PathBuf>,
+        /// Allow overwriting --output explicitly.
+        #[arg(long)]
+        overwrite: bool,
+        /// Disable CSV formula-injection neutralization.
+        #[arg(long)]
+        raw_csv: bool,
+    },
+    /// Parse and search a single local official sanctions file directly (zero DB, zero network).
+    Parse {
+        /// List format: ofac, eu, uk, or un.
+        #[arg(long)]
+        list: String,
+        /// Local XML, CSV, or ZIP official sanctions file.
+        #[arg(long = "from")]
+        from_path: PathBuf,
+        /// Optional companion OFAC ALT.CSV file for aliases.
+        #[arg(long)]
+        alt: Option<PathBuf>,
+        /// Optional name query to score against parsed entries.
+        #[arg(long)]
+        query: Option<String>,
+        /// Maximum entries printed when --query is omitted.
+        #[arg(long, default_value_t = 25)]
+        limit: usize,
+    },
+}
+
+#[derive(Debug, Args)]
+pub struct VatArgs {
+    /// EU/XI VAT number (e.g. NL123456789B01 or DE123456789).
+    pub vat: Option<String>,
+    /// Optional 2-letter EU country hint (normalizes GR -> EL).
+    #[arg(long)]
+    pub country: Option<String>,
+    /// Optional CSV file with a `vat` / `VAT` column to check in batch.
+    #[arg(long = "from")]
+    pub from_path: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+pub struct PscArgs {
+    /// UK Companies House company number (e.g. 00445790 or 445790).
+    pub company_number: String,
+    /// Include ceased/historical PSC records alongside active entries.
+    #[arg(long)]
+    pub include_ceased: bool,
+    /// Also screen active PSC/owner names offline against any imported sanctions lists.
+    #[arg(long)]
+    pub check_sanctions: bool,
+}
+
+#[derive(Debug, Args)]
 pub struct SourcesArgs {
     #[command(subcommand)]
     pub action: SourcesAction,
@@ -628,11 +720,14 @@ pub struct DatasetsArgs {
 pub enum DatasetsAction {
     /// Update already-enabled datasets (or a named dataset). Opt-in only; use --from for local snapshot import.
     Update {
-        /// Optional dataset id (companies-house-basic, sec-tickers, gleif-golden-copy).
+        /// Optional dataset id (companies-house-basic, companies-house-psc, sec-tickers, sanctions-ofac, sanctions-eu, sanctions-uk, sanctions-un, gleif-golden-copy).
         dataset: Option<String>,
-        /// Import from a local CSV/ZIP/JSON snapshot file into SQLite atomically.
+        /// Import from a local CSV/ZIP/JSON/XML/JSONL snapshot file into SQLite atomically.
         #[arg(long = "from")]
         from_path: Option<PathBuf>,
+        /// Optional companion alias file (OFAC ALT.CSV for `sanctions-ofac`).
+        #[arg(long)]
+        alt: Option<PathBuf>,
         /// Optional publication/effective date label (e.g. 2026-12-01).
         #[arg(long)]
         effective_date: Option<String>,

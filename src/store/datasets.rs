@@ -1376,3 +1376,663 @@ pub(crate) fn get_dataset_conn(
     .optional()
     .map_err(Into::into)
 }
+
+fn table_exists(conn: &rusqlite::Connection, table_name: &str) -> Result<bool> {
+    let found: Option<i64> = conn
+        .query_row(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?1 LIMIT 1",
+            params![table_name],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(found.is_some())
+}
+
+fn ensure_psc_tables(conn: &rusqlite::Connection) -> Result<()> {
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS ch_psc_entries (
+            dataset_version TEXT NOT NULL,
+            record_key TEXT NOT NULL,
+            company_number TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            name TEXT NOT NULL,
+            name_retrieval TEXT NOT NULL,
+            natures_of_control_json TEXT NOT NULL,
+            notified_on TEXT,
+            ceased_on TEXT,
+            is_active INTEGER NOT NULL,
+            nationality TEXT,
+            country_of_residence TEXT,
+            dob_year_month TEXT,
+            rle_country_registered TEXT,
+            rle_place_registered TEXT,
+            rle_legal_form TEXT,
+            rle_reg_number TEXT,
+            statement TEXT,
+            source_etag TEXT,
+            PRIMARY KEY (dataset_version, record_key)
+        );
+        CREATE INDEX IF NOT EXISTS idx_ch_psc_company ON ch_psc_entries(dataset_version, company_number);",
+    )?;
+    Ok(())
+}
+
+fn ensure_sanctions_tables(conn: &rusqlite::Connection) -> Result<()> {
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS sanctions_entries (
+            dataset_id TEXT NOT NULL,
+            dataset_version TEXT NOT NULL,
+            entry_id TEXT NOT NULL,
+            entity_type TEXT NOT NULL,
+            primary_name TEXT NOT NULL,
+            name_exact TEXT NOT NULL,
+            name_retrieval TEXT NOT NULL,
+            programs_json TEXT NOT NULL,
+            countries_json TEXT NOT NULL,
+            listed_on TEXT,
+            remarks TEXT,
+            PRIMARY KEY (dataset_id, dataset_version, entry_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_sanctions_name_ret
+            ON sanctions_entries(dataset_id, dataset_version, name_retrieval);
+        CREATE TABLE IF NOT EXISTS sanctions_aliases (
+            dataset_id TEXT NOT NULL,
+            dataset_version TEXT NOT NULL,
+            entry_id TEXT NOT NULL,
+            alias_name TEXT NOT NULL,
+            alias_exact TEXT NOT NULL,
+            alias_retrieval TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_sanctions_alias_entry
+            ON sanctions_aliases(dataset_id, dataset_version, entry_id);
+        CREATE INDEX IF NOT EXISTS idx_sanctions_alias_ret
+            ON sanctions_aliases(dataset_id, dataset_version, alias_retrieval);",
+    )?;
+    Ok(())
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PscLookupOutcome {
+    pub company_number: String,
+    pub dataset_loaded: bool,
+    pub dataset_version: Option<String>,
+    pub effective_date: Option<String>,
+    pub origin_kind: Option<String>,
+    pub entries: Vec<crate::sources::ch_psc::ChPscEntry>,
+    pub ceased_omitted: u64,
+}
+
+impl Store {
+    #[allow(clippy::too_many_arguments)]
+    pub fn activate_ch_psc_snapshot_ns(
+        &self,
+        version: &str,
+        namespace: &str,
+        origin_kind: &str,
+        source_url: &str,
+        retrieved_at: &str,
+        effective_date: Option<&str>,
+        sha256: &str,
+        byte_size: u64,
+        stage_conn: &rusqlite::Connection,
+        expected_unique_rows: u64,
+        max_disk_bytes: u64,
+    ) -> Result<()> {
+        if version.trim().is_empty() || !matches!(namespace, "normal" | "sample") {
+            return Err(IntelError::InvalidInput(
+                "invalid PSC snapshot version or namespace".into(),
+            ));
+        }
+        if expected_unique_rows == 0 {
+            return Err(IntelError::InvalidInput(
+                "refusing to activate empty UK PSC snapshot (0 rows)".into(),
+            ));
+        }
+        let _lock = acquire_datasets_lock(&self.data_dir, &self.db_path)?;
+        self.with_conn(|conn| {
+            ensure_psc_tables(conn)?;
+            let tx = Transaction::new_unchecked(conn, TransactionBehavior::Immediate)?;
+            if let Some(existing) =
+                get_dataset_conn(&tx, crate::sources::ch_psc::SOURCE_ID, version)?
+            {
+                if existing.quarantined {
+                    return Err(IntelError::InvalidInput(format!(
+                        "refusing to reuse quarantined PSC snapshot '{version}'"
+                    )));
+                }
+                if existing.dataset_namespace != namespace {
+                    return Err(IntelError::InvalidInput(format!(
+                        "PSC version '{version}' belongs to namespace '{}'",
+                        existing.dataset_namespace
+                    )));
+                }
+                if existing.sha256.as_deref() == Some(sha256)
+                    && existing.row_count == expected_unique_rows
+                {
+                    if !existing.is_active {
+                        tx.execute(
+                            "UPDATE datasets SET is_active = 0 WHERE dataset_id = ?1 AND dataset_namespace = ?2",
+                            params![crate::sources::ch_psc::SOURCE_ID, namespace],
+                        )?;
+                        tx.execute(
+                            "UPDATE datasets SET is_active = 1 WHERE dataset_id = ?1 AND version = ?2",
+                            params![crate::sources::ch_psc::SOURCE_ID, version],
+                        )?;
+                        tx.commit()?;
+                    }
+                    return Ok(());
+                }
+                return Err(IntelError::InvalidInput(format!(
+                    "PSC dataset version '{version}' already exists with different content"
+                )));
+            }
+
+            {
+                let mut select = stage_conn.prepare(
+                    "SELECT record_key, company_number, kind, name, name_retrieval,
+                            natures_of_control_json, notified_on, ceased_on, is_active,
+                            nationality, country_of_residence, dob_year_month,
+                            rle_country_registered, rle_place_registered, rle_legal_form,
+                            rle_reg_number, statement, source_etag
+                     FROM psc_stage",
+                )?;
+                let mut insert = tx.prepare(
+                    "INSERT INTO ch_psc_entries (
+                        dataset_version, record_key, company_number, kind, name, name_retrieval,
+                        natures_of_control_json, notified_on, ceased_on, is_active,
+                        nationality, country_of_residence, dob_year_month,
+                        rle_country_registered, rle_place_registered, rle_legal_form,
+                        rle_reg_number, statement, source_etag
+                    ) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19)",
+                )?;
+                let mut copied = 0u64;
+                let mut rows = select.query([])?;
+                while let Some(r) = rows.next()? {
+                    insert.execute(params![
+                        version,
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, String>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
+                        r.get::<_, String>(5)?,
+                        r.get::<_, Option<String>>(6)?,
+                        r.get::<_, Option<String>>(7)?,
+                        r.get::<_, i64>(8)?,
+                        r.get::<_, Option<String>>(9)?,
+                        r.get::<_, Option<String>>(10)?,
+                        r.get::<_, Option<String>>(11)?,
+                        r.get::<_, Option<String>>(12)?,
+                        r.get::<_, Option<String>>(13)?,
+                        r.get::<_, Option<String>>(14)?,
+                        r.get::<_, Option<String>>(15)?,
+                        r.get::<_, Option<String>>(16)?,
+                        r.get::<_, Option<String>>(17)?,
+                    ])?;
+                    copied += 1;
+                    if copied % 2000 == 0 && self.db_path != Path::new(":memory:") {
+                        let used = dir_size(&self.data_dir);
+                        if used > max_disk_bytes {
+                            return Err(IntelError::DiskBudgetExhausted {
+                                used_bytes: used,
+                                limit_bytes: max_disk_bytes,
+                                reason: "UK PSC snapshot publication exceeded --max-disk budget".into(),
+                            });
+                        }
+                    }
+                }
+            }
+
+            let persisted: i64 = tx.query_row(
+                "SELECT COUNT(*) FROM ch_psc_entries WHERE dataset_version = ?1",
+                params![version],
+                |r| r.get(0),
+            )?;
+            if persisted as u64 != expected_unique_rows {
+                return Err(IntelError::Fatal(format!(
+                    "persisted PSC row count ({persisted}) disagreed with unique staged count ({expected_unique_rows})"
+                )));
+            }
+
+            tx.execute(
+                "UPDATE datasets SET is_active = 0 WHERE dataset_id = ?1 AND dataset_namespace = ?2",
+                params![crate::sources::ch_psc::SOURCE_ID, namespace],
+            )?;
+            tx.execute(
+                "INSERT INTO datasets (
+                    dataset_id, version, source_url, retrieved_at, effective_date,
+                    sha256, byte_size, row_count, is_active,
+                    dataset_namespace, origin_kind, quarantined
+                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9, ?10, 0)",
+                params![
+                    crate::sources::ch_psc::SOURCE_ID,
+                    version,
+                    source_url,
+                    retrieved_at,
+                    effective_date,
+                    sha256,
+                    byte_size as i64,
+                    expected_unique_rows as i64,
+                    namespace,
+                    origin_kind,
+                ],
+            )?;
+            tx.commit()?;
+            Ok(())
+        })
+    }
+
+    pub fn lookup_ch_psc_by_company_ns(
+        &self,
+        company_number: &str,
+        namespace: &str,
+        include_ceased: bool,
+    ) -> Result<PscLookupOutcome> {
+        let norm = normalize_and_validate_ch_company_number(company_number)?;
+        self.with_conn(|conn| {
+            let active: Option<DatasetInfo> = conn
+                .query_row(
+                    "SELECT dataset_id, version, source_url, retrieved_at, effective_date,
+                            sha256, byte_size, row_count, is_active,
+                            dataset_namespace, origin_kind, quarantined
+                     FROM datasets
+                     WHERE dataset_id = ?1 AND dataset_namespace = ?2
+                       AND is_active = 1 AND quarantined = 0
+                     LIMIT 1",
+                    params![crate::sources::ch_psc::SOURCE_ID, namespace],
+                    map_dataset_info,
+                )
+                .optional()?;
+            let Some(ds) = active else {
+                return Ok(PscLookupOutcome {
+                    company_number: norm,
+                    dataset_loaded: false,
+                    dataset_version: None,
+                    effective_date: None,
+                    origin_kind: None,
+                    entries: Vec::new(),
+                    ceased_omitted: 0,
+                });
+            };
+            if !table_exists(conn, "ch_psc_entries")? {
+                return Ok(PscLookupOutcome {
+                    company_number: norm,
+                    dataset_loaded: false,
+                    dataset_version: None,
+                    effective_date: None,
+                    origin_kind: None,
+                    entries: Vec::new(),
+                    ceased_omitted: 0,
+                });
+            }
+            let mut stmt = conn.prepare(
+                "SELECT record_key, company_number, kind, name, name_retrieval,
+                        natures_of_control_json, notified_on, ceased_on, is_active,
+                        nationality, country_of_residence, dob_year_month,
+                        rle_country_registered, rle_place_registered, rle_legal_form,
+                        rle_reg_number, statement, source_etag
+                 FROM ch_psc_entries
+                 WHERE dataset_version = ?1 AND company_number = ?2
+                 ORDER BY is_active DESC, notified_on ASC, name ASC",
+            )?;
+            let mut entries = Vec::new();
+            let mut ceased_omitted = 0u64;
+            let iter = stmt.query_map(params![ds.version, norm], |r| {
+                let noc_json: String = r.get(5)?;
+                let natures: Vec<String> = serde_json::from_str(&noc_json).unwrap_or_default();
+                Ok(crate::sources::ch_psc::ChPscEntry {
+                    record_key: r.get(0)?,
+                    company_number: r.get(1)?,
+                    kind: r.get(2)?,
+                    name: r.get(3)?,
+                    name_retrieval: r.get(4)?,
+                    natures_of_control: natures,
+                    notified_on: r.get(6)?,
+                    ceased_on: r.get(7)?,
+                    is_active: r.get::<_, i64>(8)? != 0,
+                    nationality: r.get(9)?,
+                    country_of_residence: r.get(10)?,
+                    dob_year_month: r.get(11)?,
+                    rle_country_registered: r.get(12)?,
+                    rle_place_registered: r.get(13)?,
+                    rle_legal_form: r.get(14)?,
+                    rle_reg_number: r.get(15)?,
+                    statement: r.get(16)?,
+                    source_etag: r.get(17)?,
+                })
+            })?;
+            for item in iter {
+                let e = item?;
+                if !include_ceased && !e.is_active {
+                    ceased_omitted += 1;
+                    continue;
+                }
+                entries.push(e);
+            }
+            Ok(PscLookupOutcome {
+                company_number: norm,
+                dataset_loaded: true,
+                dataset_version: Some(ds.version),
+                effective_date: ds.effective_date,
+                origin_kind: Some(ds.origin_kind),
+                entries,
+                ceased_omitted,
+            })
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn activate_sanctions_snapshot_ns(
+        &self,
+        dataset_id: &str,
+        version: &str,
+        namespace: &str,
+        origin_kind: &str,
+        source_url: &str,
+        retrieved_at: &str,
+        effective_date: Option<&str>,
+        sha256: &str,
+        byte_size: u64,
+        entries: &[crate::sources::sanctions::SanctionsEntry],
+    ) -> Result<()> {
+        if version.trim().is_empty() || !matches!(namespace, "normal" | "sample") {
+            return Err(IntelError::InvalidInput(
+                "invalid sanctions snapshot version or namespace".into(),
+            ));
+        }
+        if entries.is_empty() {
+            return Err(IntelError::InvalidInput(
+                "refusing to activate empty sanctions snapshot (0 entries)".into(),
+            ));
+        }
+        let _lock = acquire_datasets_lock(&self.data_dir, &self.db_path)?;
+        self.with_conn(|conn| {
+            ensure_sanctions_tables(conn)?;
+            let tx = Transaction::new_unchecked(conn, TransactionBehavior::Immediate)?;
+            if let Some(existing) = get_dataset_conn(&tx, dataset_id, version)? {
+                if existing.quarantined {
+                    return Err(IntelError::InvalidInput(format!(
+                        "refusing to reuse quarantined sanctions snapshot '{dataset_id}@{version}'"
+                    )));
+                }
+                if existing.dataset_namespace != namespace {
+                    return Err(IntelError::InvalidInput(format!(
+                        "sanctions version '{dataset_id}@{version}' belongs to namespace '{}'",
+                        existing.dataset_namespace
+                    )));
+                }
+                if existing.sha256.as_deref() == Some(sha256)
+                    && existing.row_count == entries.len() as u64
+                {
+                    if !existing.is_active {
+                        tx.execute(
+                            "UPDATE datasets SET is_active = 0 WHERE dataset_id = ?1 AND dataset_namespace = ?2",
+                            params![dataset_id, namespace],
+                        )?;
+                        tx.execute(
+                            "UPDATE datasets SET is_active = 1 WHERE dataset_id = ?1 AND version = ?2",
+                            params![dataset_id, version],
+                        )?;
+                        tx.commit()?;
+                    }
+                    return Ok(());
+                }
+                return Err(IntelError::InvalidInput(format!(
+                    "sanctions dataset version '{dataset_id}@{version}' already exists with different content"
+                )));
+            }
+
+            {
+                let mut ins_entry = tx.prepare(
+                    "INSERT INTO sanctions_entries (
+                        dataset_id, dataset_version, entry_id, entity_type,
+                        primary_name, name_exact, name_retrieval,
+                        programs_json, countries_json, listed_on, remarks
+                    ) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+                )?;
+                let mut ins_alias = tx.prepare(
+                    "INSERT INTO sanctions_aliases (
+                        dataset_id, dataset_version, entry_id, alias_name, alias_exact, alias_retrieval
+                    ) VALUES (?1,?2,?3,?4,?5,?6)",
+                )?;
+                for e in entries {
+                    let name_exact = crate::normalize::normalize_name_exact(&e.primary_name);
+                    let name_ret = normalize_name_for_retrieval(&e.primary_name);
+                    let programs_json = serde_json::to_string(&e.programs)?;
+                    let countries_json = serde_json::to_string(&e.countries)?;
+                    ins_entry.execute(params![
+                        dataset_id,
+                        version,
+                        e.entry_id,
+                        e.entity_type,
+                        e.primary_name,
+                        name_exact,
+                        name_ret,
+                        programs_json,
+                        countries_json,
+                        e.listed_on,
+                        e.remarks,
+                    ])?;
+                    for alias in &e.aliases {
+                        let ae = crate::normalize::normalize_name_exact(alias);
+                        let ar = normalize_name_for_retrieval(alias);
+                        if !ae.is_empty() {
+                            ins_alias.execute(params![
+                                dataset_id,
+                                version,
+                                e.entry_id,
+                                alias,
+                                ae,
+                                ar,
+                            ])?;
+                        }
+                    }
+                }
+            }
+
+            let persisted: i64 = tx.query_row(
+                "SELECT COUNT(*) FROM sanctions_entries WHERE dataset_id = ?1 AND dataset_version = ?2",
+                params![dataset_id, version],
+                |r| r.get(0),
+            )?;
+            if persisted as usize != entries.len() {
+                return Err(IntelError::Fatal(format!(
+                    "persisted sanctions count ({persisted}) disagreed with parsed entries ({})",
+                    entries.len()
+                )));
+            }
+
+            tx.execute(
+                "UPDATE datasets SET is_active = 0 WHERE dataset_id = ?1 AND dataset_namespace = ?2",
+                params![dataset_id, namespace],
+            )?;
+            tx.execute(
+                "INSERT INTO datasets (
+                    dataset_id, version, source_url, retrieved_at, effective_date,
+                    sha256, byte_size, row_count, is_active,
+                    dataset_namespace, origin_kind, quarantined
+                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9, ?10, 0)",
+                params![
+                    dataset_id,
+                    version,
+                    source_url,
+                    retrieved_at,
+                    effective_date,
+                    sha256,
+                    byte_size as i64,
+                    persisted,
+                    namespace,
+                    origin_kind,
+                ],
+            )?;
+            tx.commit()?;
+            Ok(())
+        })
+    }
+
+    pub fn screen_name_against_sanctions_ns(
+        &self,
+        query_name: &str,
+        query_country: Option<&str>,
+        requested_lists: &[crate::sources::sanctions::SanctionsListKind],
+        namespace: &str,
+    ) -> Result<crate::sources::sanctions::SanctionsScreenResult> {
+        use crate::sources::sanctions::{
+            SanctionsListCoverage, SanctionsMatch, SanctionsScreenResult, sanctions_disclaimer,
+            score_sanctions_name_match,
+        };
+        let norm_country = query_country.and_then(crate::normalize::normalize_country);
+        self.with_conn(|conn| {
+            let has_tables = table_exists(conn, "sanctions_entries")?
+                && table_exists(conn, "sanctions_aliases")?;
+            let mut coverage = Vec::new();
+            let mut missing = Vec::new();
+            let mut matches: Vec<SanctionsMatch> = Vec::new();
+            let mut any_loaded = false;
+
+            for list in requested_lists {
+                let ds_id = list.dataset_id();
+                let active: Option<DatasetInfo> = conn
+                    .query_row(
+                        "SELECT dataset_id, version, source_url, retrieved_at, effective_date,
+                                sha256, byte_size, row_count, is_active,
+                                dataset_namespace, origin_kind, quarantined
+                         FROM datasets
+                         WHERE dataset_id = ?1 AND dataset_namespace = ?2
+                           AND is_active = 1 AND quarantined = 0
+                         LIMIT 1",
+                        params![ds_id, namespace],
+                        map_dataset_info,
+                    )
+                    .optional()?;
+                let Some(ds) = active.filter(|_| has_tables) else {
+                    missing.push(list.label().to_string());
+                    coverage.push(SanctionsListCoverage {
+                        dataset_id: ds_id.to_string(),
+                        list_label: list.label().to_string(),
+                        version: None,
+                        effective_date: None,
+                        origin_kind: None,
+                        entry_count: 0,
+                        loaded: false,
+                    });
+                    continue;
+                };
+                any_loaded = true;
+                coverage.push(SanctionsListCoverage {
+                    dataset_id: ds_id.to_string(),
+                    list_label: list.label().to_string(),
+                    version: Some(ds.version.clone()),
+                    effective_date: ds.effective_date.clone(),
+                    origin_kind: Some(ds.origin_kind.clone()),
+                    entry_count: ds.row_count,
+                    loaded: true,
+                });
+
+                // Load primary entries and aliases for this list version; official lists are small enough
+                // (~10k-30k entries) for fast, exact + fuzzy offline scoring with zero missed fuzzy hits.
+                let mut alias_map: BTreeMap<String, Vec<String>> = BTreeMap::new();
+                {
+                    let mut astmt = conn.prepare(
+                        "SELECT entry_id, alias_name FROM sanctions_aliases
+                         WHERE dataset_id = ?1 AND dataset_version = ?2",
+                    )?;
+                    let aiter = astmt.query_map(params![ds_id, ds.version], |r| {
+                        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                    })?;
+                    for pair in aiter {
+                        let (eid, aname) = pair?;
+                        alias_map.entry(eid).or_default().push(aname);
+                    }
+                }
+
+                let mut estmt = conn.prepare(
+                    "SELECT entry_id, entity_type, primary_name, programs_json, countries_json, listed_on, remarks
+                     FROM sanctions_entries
+                     WHERE dataset_id = ?1 AND dataset_version = ?2",
+                )?;
+                let eiter = estmt.query_map(params![ds_id, ds.version], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, String>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
+                        r.get::<_, Option<String>>(5)?,
+                        r.get::<_, Option<String>>(6)?,
+                    ))
+                })?;
+
+                for row in eiter {
+                    let (eid, etype, pname, pjson, cjson, listed_on, remarks) = row?;
+                    let mut best: Option<(&'static str, f64, String, bool)> = None;
+                    if let Some((mk, sc)) = score_sanctions_name_match(query_name, &pname) {
+                        best = Some((mk, sc, pname.clone(), false));
+                    }
+                    if let Some(aliases) = alias_map.get(&eid) {
+                        for al in aliases {
+                            if let Some((mk, sc)) = score_sanctions_name_match(query_name, al) {
+                                if best.as_ref().map(|b| sc > b.1).unwrap_or(true) {
+                                    best = Some((mk, sc, al.clone(), true));
+                                }
+                            }
+                        }
+                    }
+                    if let Some((mk, sc, matched_name, is_alias)) = best {
+                        let programs: Vec<String> = serde_json::from_str(&pjson).unwrap_or_default();
+                        let countries: Vec<String> = serde_json::from_str(&cjson).unwrap_or_default();
+                        let country_hint_match = norm_country.as_ref().map(|qc| {
+                            !countries.is_empty() && countries.iter().any(|c| c.eq_ignore_ascii_case(qc))
+                        });
+                        matches.push(SanctionsMatch {
+                            dataset_id: ds_id.to_string(),
+                            list_label: list.label().to_string(),
+                            entry_id: eid,
+                            entity_type: etype,
+                            primary_name: pname,
+                            matched_name,
+                            is_alias,
+                            match_kind: mk.to_string(),
+                            score: sc,
+                            country_hint_match,
+                            programs,
+                            countries,
+                            listed_on,
+                            remarks,
+                            dataset_version: ds.version.clone(),
+                            effective_date: ds.effective_date.clone(),
+                        });
+                    }
+                }
+            }
+
+            matches.sort_by(|a, b| {
+                b.score
+                    .partial_cmp(&a.score)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.dataset_id.cmp(&b.dataset_id))
+                    .then_with(|| a.entry_id.cmp(&b.entry_id))
+            });
+
+            let status = if !any_loaded {
+                "incomplete_lists_missing"
+            } else if matches.iter().any(|m| m.match_kind == "exact" || m.match_kind == "exact_core_name") {
+                "possible_exact_match"
+            } else if !matches.is_empty() {
+                "possible_fuzzy_match"
+            } else {
+                "no_match_in_loaded_lists"
+            };
+
+            Ok(SanctionsScreenResult {
+                query_name: query_name.to_string(),
+                query_country: norm_country,
+                status: status.to_string(),
+                lists_checked: coverage,
+                lists_missing: missing,
+                matches,
+                disclaimer: sanctions_disclaimer(),
+            })
+        })
+    }
+}

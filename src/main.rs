@@ -7,14 +7,15 @@ use company_intel::bundle::{
 };
 use company_intel::cli::{
     BundleAction, CacheAction, Cli, Commands, DatasetsAction, HistoryAction, OutputFormat,
-    RunsAction, SourcesAction, StorageAction, WatchAction,
+    RunsAction, SanctionsAction, SourcesAction, StorageAction, WatchAction,
 };
 use company_intel::clock::shared_system_clock;
 use company_intel::config::{AppConfig, DEFAULT_MAX_DISK_BYTES, parse_byte_size, resolve_data_dir};
 use company_intel::dashboard::{DiscoveryFilter, query_saved_rows, run_dashboard_with_options};
 use company_intel::datasets::{
     activate_multipart_ch, catalog, dry_run_activate_multipart_ch, dry_run_local_dataset_ns,
-    dry_run_update, dry_run_update_readonly, import_local_dataset_ns, load_multipart_manifest,
+    dry_run_update, dry_run_update_readonly, import_local_dataset_ns_with_alt,
+    load_multipart_manifest,
 };
 use company_intel::diff::{diff_bundles, diff_runs_with_options};
 use company_intel::discover::{DiscoverQuery, render_discover_human, run_discover_readonly};
@@ -261,6 +262,7 @@ async fn run(cli: Cli) -> Result<ExitCode> {
                 from_path: Some(fp),
                 effective_date,
                 dry_run: true,
+                ..
             } => {
                 let id = dataset.as_deref().ok_or_else(|| {
                     IntelError::InvalidInput("specify dataset id with --from <file>".into())
@@ -420,6 +422,124 @@ async fn run(cli: Cli) -> Result<ExitCode> {
             }
             return Ok(ExitCode::Success);
         }
+        Commands::Sanctions(args) => match &args.action {
+            SanctionsAction::Parse {
+                list,
+                from_path,
+                alt,
+                query,
+                limit,
+            } => {
+                use company_intel::sources::sanctions::{
+                    SanctionsListKind, load_sanctions_snapshot, score_sanctions_name_match,
+                };
+                let kind = SanctionsListKind::parse(list)?;
+                let snap =
+                    load_sanctions_snapshot(kind, from_path, alt.as_deref(), max_disk_bytes)?;
+                if let Some(q) = query.as_deref() {
+                    let mut hits = Vec::new();
+                    for e in &snap.entries {
+                        let mut best: Option<(&'static str, f64, String, bool)> = None;
+                        if let Some((mk, sc)) = score_sanctions_name_match(q, &e.primary_name) {
+                            best = Some((mk, sc, e.primary_name.clone(), false));
+                        }
+                        for al in &e.aliases {
+                            if let Some((mk, sc)) = score_sanctions_name_match(q, al) {
+                                if best.as_ref().map(|b| sc > b.1).unwrap_or(true) {
+                                    best = Some((mk, sc, al.clone(), true));
+                                }
+                            }
+                        }
+                        if let Some((mk, sc, mname, is_alias)) = best {
+                            hits.push(serde_json::json!({
+                                "entry_id": e.entry_id,
+                                "entity_type": e.entity_type,
+                                "primary_name": e.primary_name,
+                                "matched_name": mname,
+                                "is_alias": is_alias,
+                                "match_kind": mk,
+                                "score": sc,
+                                "programs": e.programs,
+                            }));
+                        }
+                    }
+                    let payload = serde_json::json!({
+                        "list": kind.label(),
+                        "query": q,
+                        "total_entries": snap.entries.len(),
+                        "raw_sha256": snap.raw_sha256,
+                        "matches": hits,
+                    });
+                    match cli.format {
+                        OutputFormat::Json | OutputFormat::Jsonl => {
+                            write_json_or_jsonl(&payload, cli.format)?;
+                        }
+                        _ => {
+                            let mut out = format!(
+                                "Parsed {} ({} entries, sha256={}) — {} match(es) for '{}'\n",
+                                kind.label(),
+                                snap.entries.len(),
+                                snap.raw_sha256,
+                                hits.len(),
+                                q
+                            );
+                            for h in &hits {
+                                out.push_str(&format!(
+                                    "  [{} {}] #{} ({}) {} via {}\n",
+                                    h["match_kind"].as_str().unwrap_or(""),
+                                    h["score"],
+                                    h["entry_id"].as_str().unwrap_or(""),
+                                    h["entity_type"].as_str().unwrap_or(""),
+                                    h["primary_name"].as_str().unwrap_or(""),
+                                    h["matched_name"].as_str().unwrap_or(""),
+                                ));
+                            }
+                            write_stdout_checked(&out)?;
+                        }
+                    }
+                    return Ok(if hits.is_empty() {
+                        ExitCode::Success
+                    } else {
+                        ExitCode::CompletedWithUnresolved
+                    });
+                }
+                let shown: Vec<_> = snap.entries.iter().take(*limit).collect();
+                match cli.format {
+                    OutputFormat::Json | OutputFormat::Jsonl => {
+                        let payload = serde_json::json!({
+                            "list": kind.label(),
+                            "total_entries": snap.entries.len(),
+                            "raw_sha256": snap.raw_sha256,
+                            "entries": shown,
+                        });
+                        write_json_or_jsonl(&payload, cli.format)?;
+                    }
+                    _ => {
+                        let mut out = format!(
+                            "Parsed {} ({} entries, sha256={}, showing {})\n",
+                            kind.label(),
+                            snap.entries.len(),
+                            snap.raw_sha256,
+                            shown.len()
+                        );
+                        for e in &shown {
+                            out.push_str(&format!(
+                                "  #{} [{}] {} (aliases={})\n",
+                                e.entry_id,
+                                e.entity_type,
+                                e.primary_name,
+                                e.aliases.len()
+                            ));
+                        }
+                        write_stdout_checked(&out)?;
+                    }
+                }
+                return Ok(ExitCode::Success);
+            }
+            _ => {
+                // Check / Screen use the SQLite store below.
+            }
+        },
         Commands::Sirene(args) => {
             let file = std::fs::File::open(&args.from_path)?;
             let reader = std::io::BufReader::with_capacity(64 * 1024, file);
@@ -2003,6 +2123,7 @@ async fn run(cli: Cli) -> Result<ExitCode> {
             DatasetsAction::Update {
                 dataset,
                 from_path,
+                alt,
                 effective_date,
                 dry_run,
             } => {
@@ -2029,10 +2150,11 @@ async fn run(cli: Cli) -> Result<ExitCode> {
                     IntelError::InvalidInput("specify dataset id with --from <file>".into())
                 })?;
                 if let Some(fp) = from_path {
-                    let rep = import_local_dataset_ns(
+                    let rep = import_local_dataset_ns_with_alt(
                         &store,
                         id,
                         &fp,
+                        alt.as_deref(),
                         effective_date.as_deref(),
                         cfg.max_disk_bytes,
                         cfg.sample_dataset,
@@ -2177,6 +2299,493 @@ async fn run(cli: Cli) -> Result<ExitCode> {
         },
         Commands::Discover(_) => unreachable!("handled before Store::open"),
 
+        Commands::Sanctions(args) => {
+            use company_intel::security::csv_formula_safe;
+            use company_intel::sources::sanctions::{SanctionsListKind, render_sanctions_human};
+            let ns = if cfg.sample_dataset {
+                "sample"
+            } else {
+                "normal"
+            };
+            let parse_lists = |spec: &str| -> Result<Vec<SanctionsListKind>> {
+                let s = spec.trim();
+                if s.is_empty() || s.eq_ignore_ascii_case("all") {
+                    return Ok(vec![
+                        SanctionsListKind::Ofac,
+                        SanctionsListKind::Eu,
+                        SanctionsListKind::Uk,
+                        SanctionsListKind::Un,
+                    ]);
+                }
+                let mut out = Vec::new();
+                for tok in s.split(',') {
+                    let k = SanctionsListKind::parse(tok)?;
+                    if !out.contains(&k) {
+                        out.push(k);
+                    }
+                }
+                Ok(out)
+            };
+
+            match args.action {
+                SanctionsAction::Parse { .. } => unreachable!("handled before Store::open"),
+                SanctionsAction::Check {
+                    name,
+                    country,
+                    lists,
+                } => {
+                    let requested = parse_lists(&lists)?;
+                    let res = store.screen_name_against_sanctions_ns(
+                        &name,
+                        country.as_deref(),
+                        &requested,
+                        ns,
+                    )?;
+                    match cli.format {
+                        OutputFormat::Json | OutputFormat::Jsonl => {
+                            write_json_or_jsonl(&res, cli.format)?;
+                        }
+                        OutputFormat::Csv => {
+                            let mut wtr = csv::Writer::from_writer(Vec::new());
+                            wtr.write_record([
+                                "query_name",
+                                "query_country",
+                                "status",
+                                "match_count",
+                                "lists_missing",
+                                "top_list",
+                                "top_entry_id",
+                                "top_primary_name",
+                                "top_score",
+                            ])?;
+                            let top = res.matches.first();
+                            wtr.write_record([
+                                csv_formula_safe(&res.query_name),
+                                csv_formula_safe(res.query_country.as_deref().unwrap_or("")),
+                                csv_formula_safe(&res.status),
+                                res.matches.len().to_string(),
+                                csv_formula_safe(&res.lists_missing.join("; ")),
+                                csv_formula_safe(top.map(|m| m.list_label.as_str()).unwrap_or("")),
+                                csv_formula_safe(top.map(|m| m.entry_id.as_str()).unwrap_or("")),
+                                csv_formula_safe(
+                                    top.map(|m| m.primary_name.as_str()).unwrap_or(""),
+                                ),
+                                top.map(|m| format!("{:.3}", m.score)).unwrap_or_default(),
+                            ])?;
+                            let bytes = wtr
+                                .into_inner()
+                                .map_err(|e| IntelError::Fatal(e.to_string()))?;
+                            write_stdout_checked(&String::from_utf8_lossy(&bytes))?;
+                        }
+                        OutputFormat::Human => {
+                            write_stdout_checked(&render_sanctions_human(&res))?;
+                        }
+                    }
+                    Ok(if res.status == "no_match_in_loaded_lists" {
+                        ExitCode::Success
+                    } else {
+                        ExitCode::CompletedWithUnresolved
+                    })
+                }
+                SanctionsAction::Screen {
+                    input,
+                    name_col,
+                    country_col,
+                    lists,
+                    output,
+                    overwrite,
+                    raw_csv,
+                } => {
+                    use std::io::Read as _;
+                    let requested = parse_lists(&lists)?;
+                    let csv_bytes = if company_intel::xlsx::is_xlsx_path(&input) {
+                        const MAX_XLSX: u64 = 32 * 1024 * 1024;
+                        let f = std::fs::File::open(&input)?;
+                        let mut b = Vec::new();
+                        f.take(MAX_XLSX + 1).read_to_end(&mut b)?;
+                        if b.len() as u64 > MAX_XLSX {
+                            return Err(IntelError::InvalidInput(
+                                "XLSX input exceeds 32 MiB safety cap".into(),
+                            ));
+                        }
+                        company_intel::xlsx::parse_xlsx_bytes_to_csv(&b)?
+                            .csv_text
+                            .into_bytes()
+                    } else {
+                        std::fs::read(&input)?
+                    };
+                    let text = csv_bytes
+                        .strip_prefix(b"\xef\xbb\xbf")
+                        .unwrap_or(&csv_bytes);
+                    let mut rdr = csv::ReaderBuilder::new().flexible(true).from_reader(text);
+                    let headers: Vec<String> = rdr
+                        .headers()
+                        .map_err(|e| IntelError::InvalidInput(format!("CSV header error: {e}")))?
+                        .iter()
+                        .map(|h| h.trim().to_string())
+                        .collect();
+                    let find_ci = |target: Option<&str>, defaults: &[&str]| -> Option<usize> {
+                        if let Some(t) = target {
+                            headers
+                                .iter()
+                                .position(|h| h.eq_ignore_ascii_case(t.trim()))
+                        } else {
+                            headers.iter().position(|h| {
+                                let lo = h.to_ascii_lowercase();
+                                defaults.iter().any(|d| lo == *d)
+                            })
+                        }
+                    };
+                    let idx_name = find_ci(
+                        name_col.as_deref(),
+                        &[
+                            "company",
+                            "name",
+                            "legal_name",
+                            "vendor",
+                            "vendor_name",
+                            "supplier",
+                        ],
+                    )
+                    .ok_or_else(|| {
+                        IntelError::InvalidInput(
+                            "could not find company name column; pass --name-col <HEADER>".into(),
+                        )
+                    })?;
+                    let idx_country = find_ci(
+                        country_col.as_deref(),
+                        &["country", "jurisdiction", "country_code"],
+                    );
+
+                    let mut results = Vec::new();
+                    let mut any_flag = false;
+                    for rec_res in rdr.records() {
+                        let rec = rec_res
+                            .map_err(|e| IntelError::InvalidInput(format!("CSV row error: {e}")))?;
+                        let qname = rec.get(idx_name).unwrap_or("").trim();
+                        if qname.is_empty() {
+                            continue;
+                        }
+                        let qcountry = idx_country
+                            .and_then(|i| rec.get(i))
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty());
+                        let r = store
+                            .screen_name_against_sanctions_ns(qname, qcountry, &requested, ns)?;
+                        if r.status != "no_match_in_loaded_lists" {
+                            any_flag = true;
+                        }
+                        results.push(r);
+                    }
+
+                    if let Some(ref out_path) = output {
+                        if out_path.exists() && !overwrite {
+                            return Err(IntelError::InvalidInput(format!(
+                                "output file '{}' already exists (pass --overwrite to replace)",
+                                out_path.display()
+                            )));
+                        }
+                        if let Some(parent) = out_path.parent() {
+                            if !parent.as_os_str().is_empty() {
+                                std::fs::create_dir_all(parent)?;
+                            }
+                        }
+                        let safe = |v: &str| {
+                            if raw_csv {
+                                v.to_string()
+                            } else {
+                                csv_formula_safe(v)
+                            }
+                        };
+                        let mut wtr = csv::Writer::from_writer(Vec::new());
+                        wtr.write_record([
+                            "query_name",
+                            "query_country",
+                            "status",
+                            "match_count",
+                            "lists_missing",
+                            "top_list",
+                            "top_entry_id",
+                            "top_entity_type",
+                            "top_primary_name",
+                            "top_matched_name",
+                            "top_score",
+                        ])?;
+                        for r in &results {
+                            let top = r.matches.first();
+                            wtr.write_record([
+                                safe(&r.query_name),
+                                safe(r.query_country.as_deref().unwrap_or("")),
+                                safe(&r.status),
+                                r.matches.len().to_string(),
+                                safe(&r.lists_missing.join("; ")),
+                                safe(top.map(|m| m.list_label.as_str()).unwrap_or("")),
+                                safe(top.map(|m| m.entry_id.as_str()).unwrap_or("")),
+                                safe(top.map(|m| m.entity_type.as_str()).unwrap_or("")),
+                                safe(top.map(|m| m.primary_name.as_str()).unwrap_or("")),
+                                safe(top.map(|m| m.matched_name.as_str()).unwrap_or("")),
+                                top.map(|m| format!("{:.3}", m.score)).unwrap_or_default(),
+                            ])?;
+                        }
+                        let bytes = wtr
+                            .into_inner()
+                            .map_err(|e| IntelError::Fatal(e.to_string()))?;
+                        std::fs::write(out_path, bytes)?;
+                    }
+
+                    match cli.format {
+                        OutputFormat::Json => {
+                            write_json_or_jsonl(&results, cli.format)?;
+                        }
+                        OutputFormat::Jsonl => {
+                            write_collection_json_or_jsonl(&results, cli.format)?;
+                        }
+                        _ => {
+                            let mut out = format!(
+                                "Screened {} vendor row(s) offline (namespace={ns})\n",
+                                results.len()
+                            );
+                            for r in &results {
+                                out.push_str(&format!(
+                                    "  [{}] {} ({} match(es))\n",
+                                    r.status,
+                                    r.query_name,
+                                    r.matches.len()
+                                ));
+                            }
+                            if let Some(ref p) = output {
+                                out.push_str(&format!("  CSV written to {}\n", p.display()));
+                            }
+                            write_stdout_checked(&out)?;
+                        }
+                    }
+                    Ok(if any_flag {
+                        ExitCode::CompletedWithUnresolved
+                    } else {
+                        ExitCode::Success
+                    })
+                }
+            }
+        }
+        Commands::Vat(args) => {
+            use company_intel::security::csv_formula_safe;
+            use company_intel::sources::vies::{VatStatus, check_eu_vat, render_vat_human};
+            if args.vat.is_some() == args.from_path.is_some() {
+                return Err(IntelError::InvalidInput(
+                    "specify exactly one of <VAT_NUMBER> or --from <file.csv>".into(),
+                ));
+            }
+            let sched = build_scheduler(&cfg, &store, &cli.replay)?;
+            if let Some(vat_raw) = args.vat {
+                let res = check_eu_vat(&sched, &vat_raw, args.country.as_deref()).await;
+                match cli.format {
+                    OutputFormat::Json | OutputFormat::Jsonl => {
+                        write_json_or_jsonl(&res, cli.format)?;
+                    }
+                    OutputFormat::Csv => {
+                        let mut wtr = csv::Writer::from_writer(Vec::new());
+                        wtr.write_record([
+                            "input_vat",
+                            "normalized_vat",
+                            "status",
+                            "legal_name",
+                            "address",
+                            "request_identifier",
+                            "request_date",
+                            "detail",
+                        ])?;
+                        wtr.write_record([
+                            csv_formula_safe(&res.input_vat),
+                            csv_formula_safe(res.normalized_vat.as_deref().unwrap_or("")),
+                            csv_formula_safe(res.status.as_str()),
+                            csv_formula_safe(res.legal_name.as_deref().unwrap_or("")),
+                            csv_formula_safe(res.address.as_deref().unwrap_or("")),
+                            csv_formula_safe(res.request_identifier.as_deref().unwrap_or("")),
+                            csv_formula_safe(res.request_date.as_deref().unwrap_or("")),
+                            csv_formula_safe(&res.detail),
+                        ])?;
+                        let bytes = wtr
+                            .into_inner()
+                            .map_err(|e| IntelError::Fatal(e.to_string()))?;
+                        write_stdout_checked(&String::from_utf8_lossy(&bytes))?;
+                    }
+                    OutputFormat::Human => {
+                        write_stdout_checked(&render_vat_human(&res))?;
+                    }
+                }
+                return Ok(match res.status {
+                    VatStatus::Valid => ExitCode::Success,
+                    VatStatus::InvalidInput => ExitCode::InvalidInvocation,
+                    VatStatus::Deferred => ExitCode::SafelyPaused,
+                    VatStatus::Invalid | VatStatus::Unavailable => {
+                        ExitCode::CompletedWithUnresolved
+                    }
+                });
+            }
+
+            let fp = args.from_path.unwrap();
+            let raw = std::fs::read(&fp)?;
+            let text = raw.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&raw);
+            let mut rdr = csv::ReaderBuilder::new().flexible(true).from_reader(text);
+            let headers: Vec<String> = rdr
+                .headers()
+                .map_err(|e| IntelError::InvalidInput(format!("CSV header error: {e}")))?
+                .iter()
+                .map(|h| h.trim().to_ascii_lowercase())
+                .collect();
+            let idx_vat = headers
+                .iter()
+                .position(|h| matches!(h.as_str(), "vat" | "vat_number" | "eu_vat" | "tax_id"))
+                .ok_or_else(|| {
+                    IntelError::InvalidInput(
+                        "CSV missing 'vat' / 'vat_number' / 'eu_vat' column".into(),
+                    )
+                })?;
+            let idx_cc = headers
+                .iter()
+                .position(|h| matches!(h.as_str(), "country" | "country_code"));
+            let mut results = Vec::new();
+            let mut all_valid = true;
+            for rec_res in rdr.records() {
+                let rec =
+                    rec_res.map_err(|e| IntelError::InvalidInput(format!("CSV row error: {e}")))?;
+                let v = rec.get(idx_vat).unwrap_or("").trim();
+                if v.is_empty() {
+                    continue;
+                }
+                let cc = idx_cc
+                    .and_then(|i| rec.get(i))
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty());
+                let r = check_eu_vat(&sched, v, cc).await;
+                if r.status != VatStatus::Valid {
+                    all_valid = false;
+                }
+                results.push(r);
+            }
+            match cli.format {
+                OutputFormat::Json => write_json_or_jsonl(&results, cli.format)?,
+                OutputFormat::Jsonl => write_collection_json_or_jsonl(&results, cli.format)?,
+                _ => {
+                    let mut out = format!("Checked {} EU VAT number(s)\n", results.len());
+                    for r in &results {
+                        out.push_str(&format!(
+                            "  [{}] {} — {}\n",
+                            r.status.as_str(),
+                            r.normalized_vat.as_deref().unwrap_or(&r.input_vat),
+                            r.legal_name.as_deref().unwrap_or(&r.detail)
+                        ));
+                    }
+                    write_stdout_checked(&out)?;
+                }
+            }
+            Ok(if all_valid {
+                ExitCode::Success
+            } else {
+                ExitCode::CompletedWithUnresolved
+            })
+        }
+        Commands::Psc(args) => {
+            use company_intel::sources::ch_psc::humanize_control_code;
+            use company_intel::sources::sanctions::SanctionsListKind;
+            let ns = if cfg.sample_dataset {
+                "sample"
+            } else {
+                "normal"
+            };
+            let outcome =
+                store.lookup_ch_psc_by_company_ns(&args.company_number, ns, args.include_ceased)?;
+            let mut sanctions_hits = Vec::new();
+            let mut sanctions_missing = Vec::new();
+            if args.check_sanctions && !outcome.entries.is_empty() {
+                let all_lists = vec![
+                    SanctionsListKind::Ofac,
+                    SanctionsListKind::Eu,
+                    SanctionsListKind::Uk,
+                    SanctionsListKind::Un,
+                ];
+                for e in &outcome.entries {
+                    if !e.is_active || e.name_retrieval.is_empty() {
+                        continue;
+                    }
+                    let sr =
+                        store.screen_name_against_sanctions_ns(&e.name, None, &all_lists, ns)?;
+                    if sanctions_missing.is_empty() {
+                        sanctions_missing = sr.lists_missing.clone();
+                    }
+                    if !sr.matches.is_empty() {
+                        sanctions_hits.push(sr);
+                    }
+                }
+            }
+            match cli.format {
+                OutputFormat::Json | OutputFormat::Jsonl => {
+                    let payload = serde_json::json!({
+                        "psc": outcome,
+                        "sanctions_owner_hits": sanctions_hits,
+                        "sanctions_lists_missing": sanctions_missing,
+                    });
+                    write_json_or_jsonl(&payload, cli.format)?;
+                }
+                _ => {
+                    if !outcome.dataset_loaded {
+                        write_stdout_checked(
+                            "UK Companies House PSC snapshot is not imported locally in this namespace.\n  Import with: intel datasets update companies-house-psc --from <psc-snapshot.zip|jsonl>\n",
+                        )?;
+                        return Ok(ExitCode::CompletedWithUnresolved);
+                    }
+                    let mut out = format!(
+                        "UK PSC beneficial owners for GB:{} (snapshot={}, eff={}, {} shown, {} ceased hidden)\n",
+                        outcome.company_number,
+                        outcome.dataset_version.as_deref().unwrap_or("-"),
+                        outcome.effective_date.as_deref().unwrap_or("unknown"),
+                        outcome.entries.len(),
+                        outcome.ceased_omitted
+                    );
+                    for e in &outcome.entries {
+                        let status = if e.is_active { "active" } else { "ceased" };
+                        let controls: Vec<String> = e
+                            .natures_of_control
+                            .iter()
+                            .map(|c| humanize_control_code(c))
+                            .collect();
+                        out.push_str(&format!("  [{status}] {} ({})", e.name, e.kind));
+                        if let Some(ref ym) = e.dob_year_month {
+                            out.push_str(&format!(" dob={ym}"));
+                        }
+                        if let Some(ref rle) = e.rle_reg_number {
+                            out.push_str(&format!(" rle_reg={rle}"));
+                        }
+                        if !controls.is_empty() {
+                            out.push_str(&format!(" | {}", controls.join(", ")));
+                        }
+                        out.push('\n');
+                    }
+                    if args.check_sanctions {
+                        out.push_str(&format!(
+                            "  owner sanctions hits: {} (note: name-match review hint only; missing lists: {})\n",
+                            sanctions_hits.len(),
+                            if sanctions_missing.is_empty() {
+                                "none".to_string()
+                            } else {
+                                sanctions_missing.join(", ")
+                            }
+                        ));
+                    }
+                    write_stdout_checked(&out)?;
+                }
+            }
+            Ok(
+                if outcome.dataset_loaded
+                    && !outcome.entries.is_empty()
+                    && sanctions_hits.is_empty()
+                {
+                    ExitCode::Success
+                } else {
+                    ExitCode::CompletedWithUnresolved
+                },
+            )
+        }
         Commands::Benchmark(args) => {
             let (b1, b2, ours, synth_only) = match args.identity.as_deref() {
                 Some(path) => run_identity_benchmark(path)?,

@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "description": "Synthetic offline replay fixture for EU VIES VAT validation demos. NOT live production data.",
+  "responses": {
+    "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/NL/vat/123456789B01": {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "isValid": true,
+        "requestDate": "2026-12-25T10:00:00.000Z",
+        "userError": "VALID",
+        "name": "SYNTHETIC DEMO BV",
+        "address": "Example Street 1\n1000 AA Amsterdam",
+        "requestIdentifier": "WAPI-SYNTH-0001",
+        "originalVatNumber": "123456789B01",
+        "vatNumber": "123456789B01"
+      }
+    },
+    "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/DE/vat/123456789": {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "isValid": false,
+        "requestDate": "2026-12-25T10:00:00.000Z",
+        "userError": "MS_UNAVAILABLE",
+        "name": "---",
+        "address": "---",
+        "requestIdentifier": "",
+        "originalVatNumber": "123456789",
+        "vatNumber": "123456789"
+      }
+    }
+  }
+}

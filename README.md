@@ -106,7 +106,7 @@ cargo build --release --locked
 ./target/release/intel --offline --data-dir "$d" history timeline --run-id "$run_id" --row-id 1
 ./target/release/intel --offline --data-dir "$d" dashboard
 
-# 8. Optional local financial, fundraising, international registry, and corporate-group adapters (zero network by default)
+# 8. Optional local financial, fundraising, international registry, corporate-group, sanctions, EU VAT & UK PSC adapters (zero network by default)
 ./target/release/intel --offline financials --cik 0000999001 --from companyfacts.json
 ./target/release/intel --offline form-d --from form_d.csv
 ./target/release/intel --offline form-d --from-quarter path/to/form_d_quarter_dir
@@ -118,6 +118,12 @@ cargo build --release --locked
 ./target/release/intel --offline sirene --from StockUniteLegale.csv --query étoile --limit 100
 ./target/release/intel --offline groups --from gleif_rr.csv --exceptions gleif_exceptions.csv
 ./target/release/intel --offline --format json groups --from after.csv --compare-from before.csv --lei 549300TEST0000000001
+./target/release/intel --offline --sample-dataset --data-dir "$d" datasets update sanctions-ofac --from fixtures/sanctions_ofac_sample.csv --effective-date 2026-12-25
+./target/release/intel --offline --sample-dataset --data-dir "$d" sanctions check "Synthetic Blocked Trading"
+./target/release/intel --offline --data-dir "$d" sanctions screen vendors.csv --output screened.csv
+./target/release/intel --offline --replay fixtures/vies_sample_replay.json vat NL123456789B01
+./target/release/intel --offline --sample-dataset --data-dir "$d" datasets update companies-house-psc --from fixtures/ch_psc_sample.jsonl --effective-date 2026-12-25
+./target/release/intel --offline --sample-dataset --data-dir "$d" psc 00445790 --include-ceased --check-sanctions
 ```
 
 > **Combined offline HTML reports (`intel report`):** Produces one self-contained, print-ready HTML file (zero database, zero network, zero scripts/remote fonts) from a verified `.manifest.json` or portable `.zip` bundle. Shows a prominent **Paused** notice (with verified run counts) even when the selected row is complete inside a paused run (preserving exit `2`), keeps unfinished rows redacted, and displays an accepted SEC `filer_name` with a visible `"SEC filer name"` label when no registry legal name is present. Optional CLI-only attachments (`--companyfacts`, `--relationships`, `--exceptions`, `--compare-relationships`, `--compare-exceptions`) bind strictly to the selected, completed, accepted row's supported scoped `CIK` / `LEI` (rejecting wrong issuers, missing/contradictory IDs, unaccepted/unfinished rows, and orphan flags with exit `3` before writing any file), record consumed-byte SHA-256 digests and basenames under `supplements` in JSON output, label attachments as separately supplied files outside original bundle verification, and withhold disputed financial amounts from the company summary while preserving references. Regenerate previously generated HTML reports or `intel financials` outputs from their original inputs into fresh paths; do not overwrite archived files.
@@ -182,6 +188,9 @@ INTEL_SEC_USER_AGENT="YourApp you@your-real-domain.com" \
 | **GLEIF API v1** | None | Internet (for live) | 7 days | CC0 1.0 Public Domain |
 | **SEC EDGAR Submissions** | None | `INTEL_SEC_USER_AGENT="App real@domain.com"` for live | 7 days | Public domain US filings; max 8 req/s local cap (10 req/s user-wide across all machines) |
 | **UK Companies House Basic** | None (local snapshot) | Optional local ZIP/CSV import | Snapshot | Open Government Licence v3.0; Accounts & PSC are separate bulk downloads |
+| **UK Companies House PSC (Owners)** | None (local snapshot) | Optional local JSONL/ZIP import (`companies-house-psc`) | Snapshot | Open Government Licence v3.0; public `YYYY-MM` DOB only; `intel psc <number>` |
+| **EU VIES VAT Validation** | None | EU/XI VAT number (27 EU states + `XI`, `GR -> EL`) | 7 days | Official EC service; national outages report `unavailable`, never invalid |
+| **Offline Sanctions Lists** | None (local snapshot) | Optional official imports (`sanctions-ofac`, `sanctions-eu`, `sanctions-uk`, `sanctions-un`) | Snapshot | Review hints only — never claims clearance when lists are missing |
 | **First-party Website** | None | Public domain (max 3 pages, no JS execution) | 24 hours | Structured hints kept distinct from legal identity |
 | **Greenhouse / Lever (global & EU) / Ashby** | None | Explicit board URL from input or site careers page (never guessed) | 6 hours | Observed public listings only; never converted to headcount or company-wide totals |
 

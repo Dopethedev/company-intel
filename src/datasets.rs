@@ -1,9 +1,13 @@
 use crate::error::{IntelError, Result};
 use crate::normalize::{normalize_name_for_retrieval, normalize_search_text};
 use crate::security::validate_outbound_url;
+use crate::sources::ch_psc::{self, canonical_psc_entries_digest, stream_psc_file};
 use crate::sources::companies_house::{
     ChSchemaSignature, ch_row_differing_fields, classify_ch_snapshot_extension,
     stream_ch_snapshot_file, stream_ch_snapshot_open_file,
+};
+use crate::sources::sanctions::{
+    self, SanctionsListKind, canonical_sanctions_digest, load_sanctions_snapshot,
 };
 use crate::sources::{companies_house, sec};
 use crate::store::datasets::{
@@ -44,6 +48,46 @@ pub fn catalog() -> Vec<DatasetCatalogEntry> {
             license: "Open Government Licence v3.0",
             estimated_size: "unknown until remote download page checked (~450 MB-2 GB uncompressed CSV typically)",
             notes: "Basic live company records only. Accounts and PSC (beneficial ownership) are separate downloads.",
+        },
+        DatasetCatalogEntry {
+            id: ch_psc::SOURCE_ID,
+            display_name: "UK Companies House PSC Beneficial Ownership Snapshot",
+            official_url: ch_psc::DOWNLOAD_INDEX_URL,
+            license: "Open Government Licence v3.0",
+            estimated_size: "unknown until downloaded (~1.5-3 GB ZIP JSON-lines typically)",
+            notes: "Persons with Significant Control & Relevant Legal Entities (local offline index; `intel psc <number>`).",
+        },
+        DatasetCatalogEntry {
+            id: sanctions::DATASET_OFAC,
+            display_name: "US OFAC SDN Sanctions List",
+            official_url: "https://www.treasury.gov/ofac/downloads/sdn.csv",
+            license: "Public Domain (US Department of the Treasury)",
+            estimated_size: "~3-15 MB CSV/XML",
+            notes: "Pass optional `--alt ALT.CSV` when importing SDN.CSV for full alias coverage.",
+        },
+        DatasetCatalogEntry {
+            id: sanctions::DATASET_EU,
+            display_name: "EU Financial Sanctions Files (FSF)",
+            official_url: "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions",
+            license: "European Commission Reuse Policy",
+            estimated_size: "~5-20 MB XML/CSV",
+            notes: "Official EU consolidated financial sanctions snapshot (`intel sanctions check/screen`).",
+        },
+        DatasetCatalogEntry {
+            id: sanctions::DATASET_UK,
+            display_name: "UK FCDO Sanctions List",
+            official_url: "https://www.gov.uk/government/publications/the-uk-sanctions-list",
+            license: "Open Government Licence v3.0",
+            estimated_size: "~5-25 MB XML/CSV",
+            notes: "Unified UK Sanctions List (includes legacy OFSI Group IDs).",
+        },
+        DatasetCatalogEntry {
+            id: sanctions::DATASET_UN,
+            display_name: "UN Security Council Consolidated Sanctions List",
+            official_url: "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
+            license: "United Nations Official Public Record",
+            estimated_size: "~1-5 MB XML",
+            notes: "UN SC consolidated XML file of designated individuals and entities.",
         },
         DatasetCatalogEntry {
             id: "sec-tickers",
@@ -123,7 +167,7 @@ fn build_catalog_dry_run_reports(
 
     if target.is_some() && entries.is_empty() {
         return Err(IntelError::InvalidInput(format!(
-            "unknown dataset id '{}'. Known: companies-house-basic, sec-tickers, gleif-golden-copy",
+            "unknown dataset id '{}'. Known: companies-house-basic, companies-house-psc, sec-tickers, sanctions-ofac, sanctions-eu, sanctions-uk, sanctions-un, gleif-golden-copy",
             target.unwrap_or("")
         )));
     }
@@ -185,9 +229,35 @@ const KNOWN_SAMPLE_SHA256S: &[&str] = &[
 
 const BUNDLED_CH_SAMPLE: &[u8] = include_bytes!("../fixtures/companies_house_sample.csv");
 const BUNDLED_SEC_SAMPLE: &[u8] = include_bytes!("../fixtures/sec_tickers_sample.json");
+const BUNDLED_PSC_SAMPLE: &[u8] = include_bytes!("../fixtures/ch_psc_sample.jsonl");
+const BUNDLED_OFAC_SAMPLE: &[u8] = include_bytes!("../fixtures/sanctions_ofac_sample.csv");
 
 static BUNDLED_CH_CANONICAL_META: OnceLock<(u64, String)> = OnceLock::new();
 static BUNDLED_SEC_CANONICAL_SHA: OnceLock<String> = OnceLock::new();
+static BUNDLED_PSC_CANONICAL_SHA: OnceLock<String> = OnceLock::new();
+static BUNDLED_OFAC_CANONICAL_SHA: OnceLock<String> = OnceLock::new();
+
+fn is_known_psc_sample_digest(canonical_sha: &str) -> bool {
+    let expected = BUNDLED_PSC_CANONICAL_SHA.get_or_init(|| {
+        let mut entries = Vec::new();
+        ch_psc::stream_psc_jsonl_reader(BUNDLED_PSC_SAMPLE, 1024 * 1024, |e| {
+            entries.push(e);
+            Ok(true)
+        })
+        .expect("bundled PSC sample fixture must parse");
+        canonical_psc_entries_digest(&entries)
+    });
+    canonical_sha == expected
+}
+
+fn is_known_sanctions_sample_digest(canonical_sha: &str) -> bool {
+    let expected = BUNDLED_OFAC_CANONICAL_SHA.get_or_init(|| {
+        let entries = sanctions::parse_ofac_csv(BUNDLED_OFAC_SAMPLE, None)
+            .expect("bundled OFAC sample fixture must parse");
+        canonical_sanctions_digest(&entries)
+    });
+    canonical_sha == expected
+}
 
 pub fn is_known_sample_digest(sha256: &str) -> bool {
     KNOWN_SAMPLE_SHA256S
@@ -756,8 +826,112 @@ pub fn dry_run_local_dataset_ns(
                 ],
             })
         }
+        ch_psc::SOURCE_ID => {
+            let remaining = max_disk_bytes.saturating_sub(existing_bytes);
+            if remaining == 0 {
+                return Err(IntelError::DiskBudgetExhausted {
+                    used_bytes: existing_bytes,
+                    limit_bytes: max_disk_bytes,
+                    reason: "no disk budget remaining before UK PSC dry-run".into(),
+                });
+            }
+            let mut seen_keys = BTreeSet::new();
+            let mut canonical_keys = BTreeSet::new();
+            let summary = stream_psc_file(from_path, remaining, |e| {
+                let is_new = seen_keys.insert(e.record_key.clone());
+                if is_new {
+                    canonical_keys.insert(e.record_key);
+                }
+                Ok(is_new)
+            })?;
+            let mut ch = Sha256::new();
+            for k in canonical_keys {
+                ch.update(k.as_bytes());
+                ch.update(b"\x1e");
+            }
+            let canon_sha = hex::encode(ch.finalize());
+            let is_sample_content = is_known_psc_sample_digest(&canon_sha);
+            if is_sample_content && !sample_mode {
+                return Err(IntelError::InvalidInput(
+                    "refusing to activate known bundled UK PSC sample fixture as a normal dataset — pass --sample-dataset to isolate it.".into(),
+                ));
+            }
+            let origin_kind = if is_sample_content {
+                "known_sample_fixture"
+            } else if sample_mode {
+                "sample_isolated_local"
+            } else {
+                "user_supplied_local"
+            };
+            Ok(DatasetUpdateReport {
+                dry_run: true,
+                dataset_id: dataset_id.to_string(),
+                version: Some(base_ver),
+                row_count: Some(summary.unique_rows),
+                input_rows: Some(summary.input_rows),
+                duplicate_rows: Some(summary.duplicate_rows),
+                byte_size: Some(summary.raw_bytes),
+                sha256: Some(summary.raw_sha256),
+                dataset_namespace: Some(namespace.to_string()),
+                origin_kind: Some(origin_kind.to_string()),
+                effective_date: eff_date,
+                action: format!(
+                    "dry-run validated UK PSC snapshot (namespace={namespace}, origin={origin_kind})"
+                ),
+                notes: vec![
+                    "Dry run made ZERO network requests and ZERO persistent state changes.".into(),
+                    "Local file import does not independently verify publisher authenticity."
+                        .into(),
+                ],
+            })
+        }
+        sanctions::DATASET_OFAC
+        | sanctions::DATASET_EU
+        | sanctions::DATASET_UK
+        | sanctions::DATASET_UN => {
+            let list_kind = SanctionsListKind::parse(dataset_id)?;
+            let remaining = max_disk_bytes.saturating_sub(existing_bytes);
+            let snap = load_sanctions_snapshot(list_kind, from_path, None, remaining)?;
+            let canon_sha = canonical_sanctions_digest(&snap.entries);
+            let is_sample_content = list_kind == SanctionsListKind::Ofac
+                && is_known_sanctions_sample_digest(&canon_sha);
+            if is_sample_content && !sample_mode {
+                return Err(IntelError::InvalidInput(
+                    "refusing to activate known bundled sanctions sample fixture as a normal dataset — pass --sample-dataset to isolate it.".into(),
+                ));
+            }
+            let origin_kind = if is_sample_content {
+                "known_sample_fixture"
+            } else if sample_mode {
+                "sample_isolated_local"
+            } else {
+                "user_supplied_local"
+            };
+            Ok(DatasetUpdateReport {
+                dry_run: true,
+                dataset_id: dataset_id.to_string(),
+                version: Some(base_ver),
+                row_count: Some(snap.entries.len() as u64),
+                input_rows: Some(snap.entries.len() as u64),
+                duplicate_rows: Some(0),
+                byte_size: Some(snap.raw_bytes),
+                sha256: Some(snap.raw_sha256),
+                dataset_namespace: Some(namespace.to_string()),
+                origin_kind: Some(origin_kind.to_string()),
+                effective_date: eff_date,
+                action: format!(
+                    "dry-run validated {} snapshot (namespace={namespace}, origin={origin_kind})",
+                    list_kind.label()
+                ),
+                notes: vec![
+                    "Dry run made ZERO network requests and ZERO persistent state changes.".into(),
+                    "Local file import does not independently verify publisher authenticity."
+                        .into(),
+                ],
+            })
+        }
         other => Err(IntelError::InvalidInput(format!(
-            "local import not supported for dataset '{other}' (use companies-house-basic or sec-tickers)"
+            "local import not supported for dataset '{other}' (use companies-house-basic, companies-house-psc, sec-tickers, sanctions-ofac, sanctions-eu, sanctions-uk, or sanctions-un)"
         ))),
     }
 }
@@ -785,6 +959,26 @@ pub fn import_local_dataset_ns(
     store: &Store,
     dataset_id: &str,
     from_path: &Path,
+    effective_date: Option<&str>,
+    max_disk_bytes: u64,
+    sample_mode: bool,
+) -> Result<DatasetUpdateReport> {
+    import_local_dataset_ns_with_alt(
+        store,
+        dataset_id,
+        from_path,
+        None,
+        effective_date,
+        max_disk_bytes,
+        sample_mode,
+    )
+}
+
+pub fn import_local_dataset_ns_with_alt(
+    store: &Store,
+    dataset_id: &str,
+    from_path: &Path,
+    alt_path: Option<&Path>,
     effective_date: Option<&str>,
     max_disk_bytes: u64,
     sample_mode: bool,
@@ -997,8 +1191,217 @@ pub fn import_local_dataset_ns(
                 notes,
             })
         }
+        ch_psc::SOURCE_ID => {
+            if alt_path.is_some() {
+                return Err(IntelError::InvalidInput(
+                    "--alt is only supported for sanctions-ofac CSV imports".into(),
+                ));
+            }
+            let existing_used = store.disk_usage_bytes().total_bytes;
+            let remaining = max_disk_bytes.saturating_sub(existing_used);
+            if remaining == 0 {
+                return Err(IntelError::DiskBudgetExhausted {
+                    used_bytes: existing_used,
+                    limit_bytes: max_disk_bytes,
+                    reason: "no disk budget remaining before UK PSC import".into(),
+                });
+            }
+            let stage_dir = tempfile::Builder::new()
+                .prefix("intel-psc-stage-")
+                .tempdir_in(store.data_dir.join("staging").as_path())
+                .or_else(|_| {
+                    tempfile::Builder::new()
+                        .prefix("intel-psc-stage-")
+                        .tempdir()
+                })?;
+            let stage_conn = Connection::open(stage_dir.path().join("psc_stage.sqlite"))?;
+            stage_conn.execute_batch(
+                "PRAGMA journal_mode = OFF;
+                 PRAGMA synchronous = OFF;
+                 CREATE TABLE psc_stage (
+                     record_key TEXT PRIMARY KEY,
+                     company_number TEXT NOT NULL,
+                     kind TEXT NOT NULL,
+                     name TEXT NOT NULL,
+                     name_retrieval TEXT NOT NULL,
+                     natures_of_control_json TEXT NOT NULL,
+                     notified_on TEXT,
+                     ceased_on TEXT,
+                     is_active INTEGER NOT NULL,
+                     nationality TEXT,
+                     country_of_residence TEXT,
+                     dob_year_month TEXT,
+                     rle_country_registered TEXT,
+                     rle_place_registered TEXT,
+                     rle_legal_form TEXT,
+                     rle_reg_number TEXT,
+                     statement TEXT,
+                     source_etag TEXT
+                 ) WITHOUT ROWID;
+                 BEGIN;",
+            )?;
+            let summary = {
+                let mut ins = stage_conn.prepare(
+                    "INSERT OR IGNORE INTO psc_stage (
+                        record_key, company_number, kind, name, name_retrieval,
+                        natures_of_control_json, notified_on, ceased_on, is_active,
+                        nationality, country_of_residence, dob_year_month,
+                        rle_country_registered, rle_place_registered, rle_legal_form,
+                        rle_reg_number, statement, source_etag
+                    ) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18)",
+                )?;
+                let res = stream_psc_file(from_path, remaining, |e| {
+                    let noc_json = serde_json::to_string(&e.natures_of_control)?;
+                    let changed = ins.execute(params![
+                        e.record_key,
+                        e.company_number,
+                        e.kind,
+                        e.name,
+                        e.name_retrieval,
+                        noc_json,
+                        e.notified_on,
+                        e.ceased_on,
+                        if e.is_active { 1i64 } else { 0i64 },
+                        e.nationality,
+                        e.country_of_residence,
+                        e.dob_year_month,
+                        e.rle_country_registered,
+                        e.rle_place_registered,
+                        e.rle_legal_form,
+                        e.rle_reg_number,
+                        e.statement,
+                        e.source_etag,
+                    ])?;
+                    Ok(changed > 0)
+                })?;
+                drop(ins);
+                stage_conn.execute_batch("COMMIT;")?;
+                res
+            };
+
+            let canon_sha = {
+                let mut s = stage_conn
+                    .prepare("SELECT record_key FROM psc_stage ORDER BY record_key ASC")?;
+                let mut h = Sha256::new();
+                let mut rows = s.query([])?;
+                while let Some(r) = rows.next()? {
+                    let k: String = r.get(0)?;
+                    h.update(k.as_bytes());
+                    h.update(b"\x1e");
+                }
+                hex::encode(h.finalize())
+            };
+            let is_sample_content = is_known_psc_sample_digest(&canon_sha);
+            if is_sample_content && !sample_mode {
+                return Err(IntelError::InvalidInput(
+                    "refusing to activate known bundled UK PSC sample fixture as a normal dataset — pass --sample-dataset to isolate it.".into(),
+                ));
+            }
+            let ver = disambiguate_version(store, dataset_id, &base_ver, &summary.raw_sha256)?;
+            let origin_kind = if is_sample_content {
+                "known_sample_fixture"
+            } else if sample_mode {
+                "sample_isolated_local"
+            } else {
+                "user_supplied_local"
+            };
+            store.activate_ch_psc_snapshot_ns(
+                &ver,
+                namespace,
+                origin_kind,
+                &src_url,
+                &now.to_rfc3339(),
+                eff_date.as_deref(),
+                &summary.raw_sha256,
+                summary.raw_bytes,
+                &stage_conn,
+                summary.unique_rows,
+                max_disk_bytes,
+            )?;
+            drop(stage_conn);
+            drop(stage_dir);
+            Ok(DatasetUpdateReport {
+                dry_run: false,
+                dataset_id: dataset_id.to_string(),
+                version: Some(ver),
+                row_count: Some(summary.unique_rows),
+                input_rows: Some(summary.input_rows),
+                duplicate_rows: Some(summary.duplicate_rows),
+                byte_size: Some(summary.raw_bytes),
+                sha256: Some(summary.raw_sha256),
+                dataset_namespace: Some(namespace.to_string()),
+                origin_kind: Some(origin_kind.to_string()),
+                effective_date: eff_date,
+                action: format!(
+                    "validated and atomically activated UK PSC snapshot (namespace={namespace}, origin={origin_kind})"
+                ),
+                notes: vec![
+                    "Previous active PSC snapshot preserved until commit.".into(),
+                    "Public DOB granularity retained as YYYY-MM only.".into(),
+                    "Local file import does not independently verify publisher authenticity."
+                        .into(),
+                ],
+            })
+        }
+        sanctions::DATASET_OFAC
+        | sanctions::DATASET_EU
+        | sanctions::DATASET_UK
+        | sanctions::DATASET_UN => {
+            let list_kind = SanctionsListKind::parse(dataset_id)?;
+            let existing_used = store.disk_usage_bytes().total_bytes;
+            let remaining = max_disk_bytes.saturating_sub(existing_used);
+            let snap = load_sanctions_snapshot(list_kind, from_path, alt_path, remaining)?;
+            let canon_sha = canonical_sanctions_digest(&snap.entries);
+            let is_sample_content = list_kind == SanctionsListKind::Ofac
+                && is_known_sanctions_sample_digest(&canon_sha);
+            if is_sample_content && !sample_mode {
+                return Err(IntelError::InvalidInput(
+                    "refusing to activate known bundled sanctions sample fixture as a normal dataset — pass --sample-dataset to isolate it.".into(),
+                ));
+            }
+            let ver = disambiguate_version(store, dataset_id, &base_ver, &snap.raw_sha256)?;
+            let origin_kind = if is_sample_content {
+                "known_sample_fixture"
+            } else if sample_mode {
+                "sample_isolated_local"
+            } else {
+                "user_supplied_local"
+            };
+            let count = snap.entries.len() as u64;
+            store.activate_sanctions_snapshot_ns(
+                dataset_id,
+                &ver,
+                namespace,
+                origin_kind,
+                &src_url,
+                &now.to_rfc3339(),
+                eff_date.as_deref(),
+                &snap.raw_sha256,
+                snap.raw_bytes,
+                &snap.entries,
+            )?;
+            Ok(DatasetUpdateReport {
+                dry_run: false,
+                dataset_id: dataset_id.to_string(),
+                version: Some(ver),
+                row_count: Some(count),
+                input_rows: Some(count),
+                duplicate_rows: Some(0),
+                byte_size: Some(snap.raw_bytes),
+                sha256: Some(snap.raw_sha256),
+                dataset_namespace: Some(namespace.to_string()),
+                origin_kind: Some(origin_kind.to_string()),
+                effective_date: eff_date,
+                action: format!("validated and atomically activated {} (namespace={namespace}, origin={origin_kind})", list_kind.label()),
+                notes: vec![
+                    "Previous active version preserved until commit.".into(),
+                    "Local file import does not independently verify publisher authenticity.".into(),
+                    "Absence of a match only reflects this imported snapshot — never global sanctions clearance.".into(),
+                ],
+            })
+        }
         other => Err(IntelError::InvalidInput(format!(
-            "local import not supported for dataset '{other}' (use companies-house-basic or sec-tickers)"
+            "local import not supported for dataset '{other}' (use companies-house-basic, companies-house-psc, sec-tickers, sanctions-ofac, sanctions-eu, sanctions-uk, or sanctions-un)"
         ))),
     }
 }

@@ -1,10 +1,13 @@
+pub mod ch_psc;
 pub mod companies_house;
 pub mod gleif;
 pub mod gleif_l2;
 pub mod jobs;
+pub mod sanctions;
 pub mod sec;
 pub mod sirene;
 pub mod site;
+pub mod vies;
 
 use serde::Serialize;
 
@@ -29,6 +32,9 @@ pub fn all_descriptors() -> Vec<SourceDescriptor> {
         gleif::descriptor(),
         sec::descriptor(),
         companies_house::descriptor(),
+        ch_psc::descriptor(),
+        vies::descriptor(),
+        sanctions::descriptor(),
         site::descriptor(),
         jobs::descriptor(),
     ]
