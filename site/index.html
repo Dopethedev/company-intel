@@ -8,6 +8,16 @@
   <meta property="og:title" content="Company Intel — Local Vendor Due Diligence &amp; Audit Folders" />
   <meta property="og:description" content="Your vendor list never leaves your computer. Free, open-source vendor verification with 1-page sign-off PDFs, a 4-tab Excel workbook, and conservative human review." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dopethedev.github.io/company-intel-site/" />
+  <meta property="og:image" content="https://dopethedev.github.io/company-intel-site/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Company Intel — Your vendor list never leaves your computer. Free, open-source local vendor verification." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Company Intel — Local Vendor Due Diligence &amp; Audit Folders" />
+  <meta name="twitter:description" content="Your vendor list never leaves your computer. Free, open-source vendor verification with 1-page sign-off PDFs, a 4-tab Excel workbook, and conservative human review." />
+  <meta name="twitter:image" content="https://dopethedev.github.io/company-intel-site/og-card.png" />
+  <link rel="canonical" href="https://dopethedev.github.io/company-intel-site/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161618'/%3E%3Cpath d='M9 16.5l4.2 4.2L23 11' fill='none' stroke='%23fafaf8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,7 +36,7 @@
       --surface-hover: #f8f7f3;
       --ink: #161618;
       --muted: #57575e;
-      --faint: #8a8a93;
+      --faint: #66666e;
       --line: #e6e4de;
       --line-strong: #d3d0c7;
       --verified: #166534;
@@ -72,6 +82,13 @@
       max-width: 980px;
       margin: 0 auto;
       padding: 0 28px;
+    }
+
+    #sample,
+    #how,
+    #accuracy,
+    #download {
+      scroll-margin-top: 72px;
     }
 
     /* Subtle architectural paper dot grid behind top section */
@@ -1410,6 +1427,10 @@
     }
 
     @media (max-width: 640px) {
+      #sample,
+      #how,
+      #accuracy,
+      #download { scroll-margin-top: 64px; }
       .container { padding: 0 18px; }
       .nav { height: 58px; gap: 10px; }
       .wordmark { font-size: 14.5px; gap: 7px; }
@@ -1419,8 +1440,19 @@
       .nav-links a[href="#accuracy"],
       .nav-desk { display: none; }
       .hero { padding-top: 48px; padding-bottom: 34px; }
-      .live-scope { width: 100%; }
-      .type-slot { min-width: 0; font-size: 12px; }
+      .live-scope {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      .live-scope-sep { display: none; }
+      .type-slot {
+        min-width: 0;
+        width: 100%;
+        min-height: 1.5em;
+        font-size: 12px;
+      }
       section.band { padding: 56px 0; }
       .specimen-top { padding: 12px 14px; }
       .tabs {
@@ -1461,10 +1493,17 @@
       .clean-table td:nth-child(3) { justify-self: start; }
       .clean-table td:nth-child(4) { justify-self: end; }
       .live-log {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 4px 8px;
         font-size: 11px;
         white-space: normal;
+      }
+      .live-log-text {
+        flex: 1 1 100%;
         word-break: break-word;
       }
+      .live-log-caret { display: none; }
       .file-row {
         flex-direction: column;
         align-items: flex-start;
@@ -1476,6 +1515,21 @@
       .os-row { flex-direction: column; }
     }
 
+    @media (max-width: 430px) {
+      .type-slot {
+        min-height: 3.3em;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .container { padding: 0 14px; }
+      .wordmark { font-size: 13.5px; gap: 6px; }
+      .wordmark-mark { width: 20px; height: 20px; }
+      .nav-links { gap: 12px; font-size: 12.5px; }
+      .nav-links a[href="https://github.com/Dopethedev/company-intel"] { display: none; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .ticker-track { animation: none; }
@@ -1484,6 +1538,7 @@
       .live-log-caret,
       .pill-checking::before { animation: none !important; }
       .btn-primary::before { display: none; }
+      .btn-replay { display: none; }
       .clean-table tbody tr,
       .pill,
       .feature-item,
@@ -1666,7 +1721,7 @@
               </tbody>
             </table>
 
-            <div class="live-log" aria-live="polite" aria-atomic="true">
+            <div class="live-log" id="live-log" aria-live="polite" aria-atomic="true">
               <span class="live-log-prompt">intel --offline &gt;</span>
               <span class="live-log-text" id="live-log-text">Done: 2 verified, 2 held for review, 1 unresolved &middot; PACKET_MANIFEST.json sealed</span>
               <span class="live-log-caret" aria-hidden="true"></span>
@@ -1674,12 +1729,12 @@
           </div>
 
           <!-- Tab 2: Audit Folder Files -->
-          <div class="tab-panel" role="tabpanel" id="panel-files" aria-labelledby="tab-files">
+          <div class="tab-panel" role="tabpanel" id="panel-files" aria-labelledby="tab-files" hidden>
             <ul class="file-list">
               <li class="file-row">
                 <div>
                   <span class="file-name">summary.xlsx</span>
-                  <span class="file-desc">4-tab Excel workbook: Overview, Companies, Facts &amp; Sources, Review &amp; Flags</span>
+                  <span class="file-desc">4-tab Excel workbook: Overview, Companies, Facts and Sources, Review and Flags</span>
                 </div>
                 <a class="row-link" href="samples/sample-vendor-audit.xlsx" download>Download (9.6 KB)</a>
               </li>
@@ -1700,7 +1755,7 @@
               <li class="file-row">
                 <div>
                   <span class="file-name">meridian-brief.html</span>
-                  <span class="file-desc">Self-contained offline HTML version of the 1-page sign-off brief</span>
+                  <span class="file-desc">Standalone offline HTML version of the 1-page sign-off brief (separate from ZIP)</span>
                 </div>
                 <a class="row-link" href="samples/sample-meridian-brief.html" target="_blank" rel="noopener">Open in browser</a>
               </li>
@@ -1715,7 +1770,7 @@
           </div>
 
           <!-- Tab 3: Input CSV -->
-          <div class="tab-panel" role="tabpanel" id="panel-input" aria-labelledby="tab-input">
+          <div class="tab-panel" role="tabpanel" id="panel-input" aria-labelledby="tab-input" hidden>
             <pre class="csv-block" id="sample-csv"><span class="csv-line csv-head">row_id,Company,Website,Country,LEI,CIK</span>
 <span class="csv-line">V-001,Meridian Cloud Systems Ltd,meridian-cloud.example,GB,549300DEMO0000000001,</span>
 <span class="csv-line">V-002,Northstar Labs,,GB,,</span>
@@ -1725,7 +1780,7 @@
             <div class="csv-actions">
               <a class="row-link" href="samples/sample-input.csv" download>Download sample-input.csv</a>
               <button class="btn-mini" id="btn-copy-csv" type="button">Copy CSV</button>
-              <span class="copy-status" id="copy-status" role="status">Copied to clipboard</span>
+              <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
             </div>
           </div>
 
@@ -1835,7 +1890,7 @@
                 <strong>Windows</strong>
                 <span class="os-dl" aria-hidden="true">&darr;</span>
               </div>
-              <span class="os-meta">64-bit &middot; 7 MB</span>
+              <span class="os-meta">64-bit &middot; 7.3 MB</span>
             </a>
             <a class="btn-outline" data-os="macos" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-macos-arm64.zip">
               <span class="os-badge">Your OS</span>
@@ -1843,7 +1898,7 @@
                 <strong>macOS</strong>
                 <span class="os-dl" aria-hidden="true">&darr;</span>
               </div>
-              <span class="os-meta">Apple Silicon &middot; 7 MB</span>
+              <span class="os-meta">Apple Silicon &middot; 6.8 MB</span>
             </a>
             <a class="btn-outline" data-os="linux" href="https://github.com/Dopethedev/company-intel/releases/latest/download/company-intel-linux-x86_64.zip">
               <span class="os-badge">Your OS</span>
@@ -1851,7 +1906,7 @@
                 <strong>Linux</strong>
                 <span class="os-dl" aria-hidden="true">&darr;</span>
               </div>
-              <span class="os-meta">x86_64 &middot; 7 MB</span>
+              <span class="os-meta">x86_64 &middot; 7.5 MB</span>
             </a>
           </div>
           <p class="fine-print">
@@ -1966,14 +2021,19 @@
           featureRailFill.style.transform = "scaleY(" + clamped.toFixed(4) + ")";
         }
 
-        // Highlight active section nav link
+        // Highlight active section nav link (and ensure last link activates at page bottom)
         var activeId = "";
-        for (var i = 0; i < navSectionLinks.length; i++) {
-          var href = navSectionLinks[i].getAttribute("href");
-          var sec = href ? document.querySelector(href) : null;
-          if (!sec) continue;
-          var top = sec.getBoundingClientRect().top;
-          if (top <= 160) activeId = href;
+        var atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 24;
+        if (atBottom && navSectionLinks.length) {
+          activeId = navSectionLinks[navSectionLinks.length - 1].getAttribute("href");
+        } else {
+          for (var i = 0; i < navSectionLinks.length; i++) {
+            var href = navSectionLinks[i].getAttribute("href");
+            var sec = href ? document.querySelector(href) : null;
+            if (!sec) continue;
+            var top = sec.getBoundingClientRect().top;
+            if (top <= 160) activeId = href;
+          }
         }
         navSectionLinks.forEach(function (link) {
           link.classList.toggle("active", link.getAttribute("href") === activeId);
@@ -1992,12 +2052,23 @@
          3. Sliding-Indicator Accessible Tabs (with Arrow Key Nav)
       --------------------------------------------------------------- */
       var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var tabList = document.querySelector('[role="tablist"]');
       var tabIndicator = document.getElementById("tab-indicator");
 
       function moveIndicator(tab) {
-        if (!tabIndicator || !tab) return;
-        tabIndicator.style.width = tab.offsetWidth + "px";
-        tabIndicator.style.transform = "translateX(" + (tab.offsetLeft - 3) + "px)";
+        if (!tabIndicator || !tab || !tabList) return;
+        var listRect = tabList.getBoundingClientRect();
+        var tabRect = tab.getBoundingClientRect();
+        if (!tabRect.width || !listRect.width) return;
+        tabIndicator.style.width = tabRect.width + "px";
+        tabIndicator.style.transform = "translateX(" + (tabRect.left - listRect.left + tabList.scrollLeft - 3) + "px)";
+      }
+
+      function syncActiveIndicator() {
+        var current = document.querySelector('[role="tab"][aria-selected="true"]');
+        if (current) {
+          window.requestAnimationFrame(function () { moveIndicator(current); });
+        }
       }
 
       function activateTab(tab, focusTab) {
@@ -2006,7 +2077,10 @@
           t.setAttribute("aria-selected", active ? "true" : "false");
           t.setAttribute("tabindex", active ? "0" : "-1");
           var panel = document.getElementById(t.getAttribute("aria-controls"));
-          if (panel) panel.classList.toggle("active", active);
+          if (panel) {
+            panel.classList.toggle("active", active);
+            panel.hidden = !active;
+          }
         });
         moveIndicator(tab);
         if (focusTab) tab.focus();
@@ -2029,15 +2103,12 @@
 
       var initialTab = document.querySelector('[role="tab"][aria-selected="true"]') || tabs[0];
       moveIndicator(initialTab);
-      window.addEventListener("resize", function () {
-        var current = document.querySelector('[role="tab"][aria-selected="true"]');
-        if (current) moveIndicator(current);
-      });
+      window.addEventListener("resize", syncActiveIndicator);
+      if (tabList && "ResizeObserver" in window) {
+        new ResizeObserver(syncActiveIndicator).observe(tabList);
+      }
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () {
-          var current = document.querySelector('[role="tab"][aria-selected="true"]');
-          if (current) moveIndicator(current);
-        });
+        document.fonts.ready.then(syncActiveIndicator);
       }
 
       /* ---------------------------------------------------------------
@@ -2047,12 +2118,18 @@
       var btnReplay = document.getElementById("btn-replay");
       var scanProgress = document.getElementById("scan-progress");
       var specimenStatus = document.getElementById("specimen-status");
+      var liveLog = document.getElementById("live-log");
       var liveLogText = document.getElementById("live-log-text");
       var replayTimers = [];
+      var autoReplayTimer = null;
       var replayRunning = false;
       var autoReplayed = false;
 
       function clearReplayTimers() {
+        if (autoReplayTimer) {
+          clearTimeout(autoReplayTimer);
+          autoReplayTimer = null;
+        }
         while (replayTimers.length) clearTimeout(replayTimers.pop());
       }
 
@@ -2104,6 +2181,7 @@
           scanProgress.style.transform = "scaleX(0.06)";
         }
         if (specimenStatus) specimenStatus.textContent = "Replaying offline check... 0 / " + rows.length;
+        if (liveLog) liveLog.setAttribute("aria-live", "off");
         if (liveLogText) {
           liveLogText.textContent = "Loaded sample-input.csv (5 rows) into local SQLite index...";
           liveLogText.classList.add("muted");
@@ -2156,18 +2234,20 @@
 
         replayTimers.push(setTimeout(function () {
           replayRunning = false;
+          if (btnReplay) btnReplay.classList.remove("spinning");
           if (specimenStatus) specimenStatus.textContent = "Offline demo · 5 rows audited";
+          if (liveLog) liveLog.setAttribute("aria-live", "polite");
           if (liveLogText) {
             liveLogText.textContent = "Done: 2 verified, 2 held for review, 1 unresolved · PACKET_MANIFEST.json sealed";
             liveLogText.classList.remove("muted");
           }
           if (scanProgress) {
-            setTimeout(function () {
+            replayTimers.push(setTimeout(function () {
               if (!replayRunning) {
                 scanProgress.classList.remove("running");
                 scanProgress.style.transform = "scaleX(0)";
               }
-            }, 450);
+            }, 450));
           }
         }, initialDelay + rows.length * stepDuration + 220));
       }
@@ -2234,7 +2314,10 @@
             entries.forEach(function (entry) {
               if (entry.isIntersecting && !autoReplayed) {
                 autoReplayed = true;
-                setTimeout(runReplay, 450);
+                autoReplayTimer = setTimeout(function () {
+                  autoReplayTimer = null;
+                  if (!replayRunning) runReplay();
+                }, 450);
                 specObs.unobserve(entry.target);
               }
             });
@@ -2254,29 +2337,43 @@
       var sampleCsv = document.getElementById("sample-csv");
       var copyStatus = document.getElementById("copy-status");
       var copyTimer = null;
+      var copyClearTimer = null;
 
       if (btnCopyCsv && sampleCsv) {
         btnCopyCsv.addEventListener("click", function () {
           var text = sampleCsv.textContent || "";
-          function showCopied() {
+          function showStatus(msg) {
             if (!copyStatus) return;
+            copyStatus.textContent = msg;
             copyStatus.classList.add("show");
             if (copyTimer) clearTimeout(copyTimer);
+            if (copyClearTimer) clearTimeout(copyClearTimer);
             copyTimer = setTimeout(function () {
               copyStatus.classList.remove("show");
+              copyClearTimer = setTimeout(function () {
+                if (!copyStatus.classList.contains("show")) copyStatus.textContent = "";
+              }, 250);
             }, 2200);
           }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(showCopied).catch(function () {});
-          } else {
+          function fallbackCopy() {
             var ta = document.createElement("textarea");
             ta.value = text;
+            ta.setAttribute("readonly", "");
             ta.style.position = "fixed";
             ta.style.opacity = "0";
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand("copy"); showCopied(); } catch (err) {}
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
             document.body.removeChild(ta);
+            showStatus(ok ? "Copied to clipboard" : "Press Ctrl+C to copy");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showStatus("Copied to clipboard");
+            }).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
           }
         });
       }
@@ -2286,10 +2383,15 @@
       --------------------------------------------------------------- */
       var ua = (navigator.userAgent || "").toLowerCase();
       var platform = (navigator.platform || "").toLowerCase();
+      var isMobileOrCros =
+        /android|iphone|ipad|ipod|cros|chromeos/i.test(ua) ||
+        (platform.indexOf("mac") !== -1 && navigator.maxTouchPoints > 1);
       var detectedOs = "";
-      if (ua.indexOf("win") !== -1 || platform.indexOf("win") !== -1) detectedOs = "windows";
-      else if (ua.indexOf("mac") !== -1 || platform.indexOf("mac") !== -1) detectedOs = "macos";
-      else if (ua.indexOf("linux") !== -1 || platform.indexOf("linux") !== -1) detectedOs = "linux";
+      if (!isMobileOrCros) {
+        if (ua.indexOf("win") !== -1 || platform.indexOf("win") !== -1) detectedOs = "windows";
+        else if (ua.indexOf("mac") !== -1 || platform.indexOf("mac") !== -1) detectedOs = "macos";
+        else if (ua.indexOf("linux") !== -1 || platform.indexOf("linux") !== -1) detectedOs = "linux";
+      }
 
       if (detectedOs) {
         var card = document.querySelector('#os-row [data-os="' + detectedOs + '"]');
