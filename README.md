@@ -2,9 +2,9 @@
 
 > **Your vendor list never leaves your computer.** Local-first, offline-capable company identity checks with a dated, evidence-backed audit folder.
 
-**[Landing page and sample audit folder](https://dopethedev.github.io/company-intel-site/)** · **[Download v1.0.0 (Windows, macOS, Linux)](https://github.com/Dopethedev/company-intel/releases/latest)** · [Measured release evidence](docs/RELEASE_V1.md)
+**[Landing page and sample audit folder](https://dopethedev.github.io/company-intel-site/)** · **[Download v1.0.1 (Windows, macOS, Linux)](https://github.com/Dopethedev/company-intel/releases/latest)** · [Measured release evidence](docs/RELEASE_V1.md)
 
-- **Version:** `1.0.0`
+- **Version:** `1.0.1`
 - **License:** `MIT OR Apache-2.0` (original code only; provider data rights remain separate)
 - **Cost:** **$0** mandatory service fees. No API key, account, Docker, browser runtime, or large download required to start.
 

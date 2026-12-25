@@ -525,7 +525,6 @@ async fn bug_hunt_async_dashboard_benchmark_and_verify_regressions() {
         DashboardState, DiscoveryFilter, handle_http_request_for_test, query_saved_rows,
     };
     use company_intel::store::Store;
-    use company_intel::verify::verify_manifest_bundle;
     use std::collections::HashMap;
     use std::sync::Arc;
 
@@ -557,6 +556,7 @@ async fn bug_hunt_async_dashboard_benchmark_and_verify_regressions() {
     // 3. verify_manifest_bundle rejects symlinked companion CSV on Unix.
     #[cfg(unix)]
     {
+        use company_intel::verify::verify_manifest_bundle;
         let rp = demo_replay();
         let inp = tmp.path().join("in.csv");
         fs::write(&inp, format!("row_id,LEI\nr1,{LEI_M}\n")).unwrap();
